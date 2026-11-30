@@ -1,6 +1,6 @@
-let klick = 0;
+let clicks = 0;
 
-document.getElementById("knapp").addEventListener("click", () => {
-  klick += 1;
-  document.getElementById("text").textContent = `Du har klickat ${klick} gånger.`;
+document.getElementById("button").addEventListener("click", () => {
+  clicks += 1;
+  document.getElementById("text").textContent = `You have clicked ${clicks} times.`;
 });

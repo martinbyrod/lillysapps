@@ -1,18 +1,24 @@
-# Lillys appar
+# Lilly's apps
 
-Lillys webbappar. Varje app ligger i en egen mapp med en `index.html`.
+Lilly's web apps. Each app lives in its own folder with an `index.html`.
 
-- `index.html`: startsidan med länkar till apparna
-- `hello/`: en första exempelapp
+- `index.html`: the start page with links to the apps
+- `hello/`: a first example app
 
-Ny app: skapa en mapp, lägg en `index.html` i den och lägg till en länk på startsidan.
+New app: create a folder, put an `index.html` in it and add a link on the start page.
 
-## Alla appar ska vara PWA
+## Deploying
 
-Varje app ska gå att installera på mobilen och fungera utan nät. Det betyder att varje appmapp har:
+Every push to `main` deploys to Vercel. The site is at https://lillysapps.vercel.app
 
-- `manifest.json` med namn, ikoner, `start_url` och `display: standalone`, länkad från `index.html`
-- ikoner i 192 och 512 pixlar
-- en service worker (`sw.js`) som sparar appens filer och registreras från `index.html`
+## All apps should be PWAs
 
-Testa lokalt: `python3 -m http.server` och öppna http://localhost:8000
+Every app should be installable on a phone and work offline. That means each app folder has:
+
+- `manifest.json` with name, icons, `start_url` and `display: standalone`, linked from `index.html`
+- icons at 192 and 512 pixels
+- a service worker (`sw.js`) that caches the app's files and is registered from `index.html`
+
+## Testing locally
+
+Run `python3 -m http.server` and open http://localhost:8000
