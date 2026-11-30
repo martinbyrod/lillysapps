@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F7F1E3">
+<title>Lights Out – F1 Study Timer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F1E3; --card:#FFFCF5; --line:#E4D9C2; --ink:#1C1B1A; --muted:#7A705E;
+  --red:#E10600; --red-d:#B80500; --green:#1F9D55; --amber:#E39B00;
+  --display:'Barlow Condensed','Arial Narrow',Impact,sans-serif;
+  --body:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --car:#E10600;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.45 var(--body);min-height:100vh}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+img{display:block}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.02em;margin:0;line-height:1}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,40px);max-width:1200px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:14px}
+.lights{display:flex;gap:5px;background:#1c1b1a;padding:8px 10px;border-radius:10px}
+.lights i{width:11px;height:11px;border-radius:50%;background:var(--red);box-shadow:0 0 6px rgba(225,6,0,.7)}
+.brand h1{font-size:34px}
+.brand p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.career{font-size:14px;color:var(--muted);text-align:right}
+.career b{color:var(--ink);font-family:var(--display);font-size:20px;font-style:italic}
+.checker{height:10px;background:conic-gradient(#1c1b1a 25%,var(--bg) 0 50%,#1c1b1a 0 75%,var(--bg) 0) 0 0/20px 20px;opacity:.9}
+
+/* cards */
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+.card h2{font-size:26px;display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.num{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:19px;font-style:normal;transform:skewX(-8deg)}
+.hint{margin:0 0 16px;color:var(--muted);font-size:15px}
+
+/* buttons */
+.btn{border:0;border-radius:10px;padding:12px 20px;font-weight:600;transition:transform .08s,background .15s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--red);color:#fff;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:20px;padding:12px 26px}
+.btn-primary:hover{background:var(--red-d)}
+.btn-primary:disabled{background:#d9cfba;color:#fff;cursor:not-allowed}
+.btn-ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn-ghost:hover{background:#f1e8d4}
+.btn-dark{background:var(--ink);color:#fff}
+.btn-dark:hover{background:#000}
+.icon-btn{width:34px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;padding:0;color:var(--muted)}
+.icon-btn:hover:not(:disabled){color:var(--ink);border-color:#cdbf9f}
+.icon-btn:disabled{opacity:.35;cursor:default}
+
+/* setup layout */
+.setup{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px;max-width:1200px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 130px;align-items:start}
+@media(max-width:900px){.setup{grid-template-columns:1fr}}
+
+/* tire picker */
+.tire-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}
+.tire-opt{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 4px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tire-opt img{width:100%;max-width:62px;aspect-ratio:1;object-fit:contain}
+.tire-opt b{font-family:var(--display);font-style:italic;text-transform:uppercase;font-size:16px;line-height:1}
+.tire-opt span{font-size:13px;color:var(--muted);line-height:1}
+.tire-opt[aria-checked="true"]{border-color:var(--tc);box-shadow:0 0 0 3px color-mix(in srgb,var(--tc) 22%,transparent)}
+.task-form{display:flex;flex-direction:column}
+.task-row{display:flex;gap:10px}
+.task-row input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+.task-row input:focus{outline:3px solid color-mix(in srgb,var(--red) 35%,transparent);border-color:var(--red)}
+.task-row .btn{white-space:nowrap}
+
+/* stint list */
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 8px}
+.list-head h3{font-size:18px;color:var(--muted)}
+.link{background:none;border:0;color:var(--muted);text-decoration:underline;padding:4px;font-size:14px}
+.link:hover{color:var(--ink)}
+#stintList{list-style:none;margin:0;padding:0}
+.stint{display:flex;align-items:center;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px}
+.badge{flex:none;font-family:var(--display);font-style:italic;font-weight:800;font-size:18px;width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:#f1e8d4}
+.stint-main{flex:1;min-width:0}
+.stint-name{font-weight:600;overflow-wrap:anywhere}
+.stint-sub{font-size:13px;color:var(--muted)}
+.tirechip{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:3px 12px 3px 3px;font-size:13px;font-weight:600}
+.tirechip:hover{border-color:#cdbf9f}
+.tirechip img{width:34px;height:34px;object-fit:contain}
+.acts{display:flex;gap:4px}
+.pit-gap{display:flex;align-items:center;gap:10px;margin:2px 0 2px 28px;color:var(--muted);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;height:26px}
+.pit-gap::before{content:"";width:2px;height:100%;background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px)}
+.empty{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted)}
+@media(max-width:560px){
+  .tire-picker{gap:5px}
+  .tire-opt b{font-size:14px}
+  .task-row{flex-direction:column}
+  .stint{flex-wrap:wrap}
+  .stint-main{flex-basis:calc(100% - 50px)}
+}
+
+/* garage */
+.garage h2:not(:first-child){margin-top:26px}
+.cars{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cartile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px 4px 8px;text-align:center;min-width:0}
+.cartile img{height:128px;width:auto;max-width:100%;margin:0 auto 6px}
+.cartile span{display:block;font-family:var(--display);font-style:italic;font-weight:700;text-transform:uppercase;font-size:15px;letter-spacing:.02em;line-height:1.1}
+.cartile:hover,.tracktile:hover,.tire-opt:hover{border-color:#cdbf9f}
+.cartile[aria-pressed="true"],.tracktile[aria-pressed="true"]{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.15);background:#fff8f2}
+.tracks{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-height:370px;overflow:auto;padding:3px;margin:-3px}
+.tracktile{background:#fff;border:2px solid var(--line);border-radius:12px;padding:8px 4px 6px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.tracktile .tp{height:50px;width:100%;display:grid;place-items:center}
+.tracktile img{max-width:88%;max-height:48px;object-fit:contain}
+.tracktile b{font-size:12px;line-height:1.1;font-weight:600}
+.tracktile small{font-size:11px;color:var(--muted);line-height:1}
+@media(max-width:560px){.tracks{grid-template-columns:repeat(3,1fr)}.cartile img{height:96px}.cartile span{font-size:12.5px}}
+
+/* start bar */
+.startbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,252,245,.94);backdrop-filter:blur(8px);border-top:1.5px solid var(--line);z-index:5}
+.startbar-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px clamp(16px,4vw,40px)}
+.sum{font-size:14px;color:var(--muted);line-height:1.3}
+.sum b{color:var(--ink);font-family:var(--display);font-style:italic;font-size:24px;display:block;line-height:1.05}
+
+/* race */
+.race{max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,40px) 40px}
+.race-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.race-title{font-family:var(--display);font-style:italic;font-weight:700;text-transform:uppercase;font-size:20px;letter-spacing:.03em;text-align:center;flex:1;min-width:200px}
+.race-title span{color:var(--red);margin-right:8px}
+.race-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px;align-items:start}
+.race-grid .order{grid-column:1/-1}
+@media(max-width:900px){.race-grid{grid-template-columns:1fr}.hud{order:-1}}
+@media(max-width:560px){.race-title{order:3;flex-basis:100%}.race-top #muteBtn{margin-left:auto}}
+.track-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.track-head h3{font-size:26px}
+.track-head span{color:var(--muted);font-size:14px}
+.stage{position:relative;width:100%;aspect-ratio:5/4;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#carSprite{position:absolute;left:0;top:0;height:clamp(52px,9.5vw,74px);width:auto;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+.lap-info{margin-top:10px;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.lap-info b{color:var(--ink)}
+
+.hud{text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;min-height:420px;justify-content:center}
+.badge-state{display:inline-flex;align-items:center;gap:8px;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:18px;padding:5px 14px;border-radius:999px;background:var(--st-bg,#e7f6ec);color:var(--st,#1F9D55)}
+.badge-state::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.hud[data-mode="pit"]{--st:#a56d00;--st-bg:#fff2d1}
+.hud[data-mode="paused"]{--st:#6b6b6b;--st-bg:#ececec}
+.hud-car{height:clamp(120px,19vw,158px)}
+.hud-car img{height:100%;width:auto;filter:drop-shadow(0 6px 6px rgba(0,0,0,.22));animation:rumble .11s linear infinite alternate}
+.hud[data-mode="paused"] .hud-car img,.hud[data-mode="pit"] .hud-car img{animation:none}
+@keyframes rumble{from{transform:translateX(-.9px)}to{transform:translateX(.9px)}}
+.clock{font-family:var(--display);font-weight:700;font-size:clamp(84px,14vw,128px);line-height:.9;letter-spacing:0;display:flex;justify-content:center}
+.clock .d{display:inline-block;width:.54em;text-align:center}
+.clock .c{display:inline-block;width:.3em;text-align:center;transform:translateY(-.04em)}
+.headline{display:flex;align-items:center;justify-content:center;gap:10px;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:30px;line-height:1}
+.mini-tire{width:34px;height:34px;object-fit:contain}
+.subline{color:var(--muted);margin:0;max-width:34ch;overflow-wrap:anywhere}
+.subline b{color:var(--ink)}
+.wear{width:min(320px,100%);height:10px;border-radius:99px;background:#eadfc8;overflow:hidden}
+.wear i{display:block;height:100%;width:0;background:var(--tcol,var(--red));border-radius:99px}
+.hud-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.startlights{display:flex;gap:12px;background:#1c1b1a;padding:18px 22px;border-radius:16px}
+.startlights i{width:38px;height:38px;border-radius:50%;background:#3a2a28;transition:background .1s,box-shadow .1s}
+.startlights i.on{background:var(--red);box-shadow:0 0 18px rgba(255,40,30,.85)}
+@media(max-width:420px){.startlights i{width:30px;height:30px}.startlights{gap:8px;padding:14px 16px}}
+
+.order ol{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.order li{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff}
+.order li img{width:34px;height:34px;object-fit:contain;flex:none}
+.order li .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;line-height:1.2}
+.order li small{display:block;font-weight:500;color:var(--muted)}
+.order li.done{opacity:.55}
+.order li.done .nm{text-decoration:line-through}
+.order li.now{border-color:var(--red);box-shadow:0 0 0 3px rgba(225,6,0,.12)}
+.order li .st{font-size:18px;width:22px;text-align:center;flex:none}
+
+/* finish */
+.finish{max-width:720px;margin:10px auto 60px;padding:0 clamp(16px,4vw,40px)}
+.flag{height:64px;border-radius:12px;margin-bottom:22px;background:conic-gradient(#1c1b1a 25%,#fff 0 50%,#1c1b1a 0 75%,#fff 0) 0 0/32px 32px;border:1.5px solid var(--line)}
+.finish .card{text-align:center}
+.finish h2{font-size:clamp(40px,8vw,64px);justify-content:center;color:var(--red)}
+.finish .big{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0}
+.stat{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 20px;min-width:130px}
+.stat b{display:block;font-family:var(--display);font-style:italic;font-size:34px;line-height:1}
+.stat span{font-size:13px;color:var(--muted)}
+.finish-car{height:170px;width:auto;margin:14px auto 0}
+.done-list{list-style:none;padding:0;margin:18px 0;text-align:left;display:grid;gap:6px}
+.done-list li{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px}
+.done-list img{width:28px;height:28px;object-fit:contain}
+.done-list .t{margin-left:auto;color:var(--muted);font-size:13px;white-space:nowrap}
+
+@media(prefers-reduced-motion:reduce){.hud-car img{animation:none!important}}
+
+/* ---------- phone layout ---------- */
+*{-webkit-tap-highlight-color:transparent}
+button,input{touch-action:manipulation}
+@media(max-width:900px){
+  .tracks{max-height:none;overflow:visible;padding:0;margin:0}   /* no scroll-inside-scroll on touch */
+}
+@media(max-width:560px){
+  .top{padding:14px 16px 12px}
+  .brand h1{font-size:28px}
+  .lights{padding:7px 8px}
+  .career{font-size:12px}.career b{font-size:17px}
+  .card{padding:16px}
+  .card h2{font-size:23px}
+  .btn{min-height:46px}
+  .icon-btn{width:42px;height:42px}
+  .task-row input{min-height:48px;font-size:16px}
+  .tire-opt{padding:8px 2px}
+  .stint{display:grid;grid-template-columns:32px 1fr;grid-template-areas:"b m" "b r";column-gap:12px;row-gap:8px;align-items:start}
+  .stint .badge{grid-area:b}
+  .stint-main{grid-area:m;flex:none}
+  .stint .tirechip{grid-area:r;justify-self:start}
+  .stint .acts{grid-area:r;justify-self:end}
+  .setup{padding-bottom:110px}
+  .startbar-in{padding:10px 16px;gap:12px}
+  .sum{font-size:12px;min-width:0}
+  .sum b{font-size:21px}
+  #startBtn{white-space:nowrap;padding:12px 22px;font-size:19px;flex:none}
+  /* race: everything important fits on one phone screen */
+  .race{padding:0 12px 28px}
+  .race-top{gap:8px;margin-bottom:10px}
+  .race-top .btn{min-height:42px;padding:8px 14px}
+  .race-title{font-size:17px;min-width:0}
+  .race-grid{gap:12px}
+  .hud{min-height:0;padding:14px 14px 16px;gap:6px}
+  .hud-car{height:92px}
+  .clock{font-size:84px}
+  .headline{font-size:24px}
+  .mini-tire{width:28px;height:28px}
+  .subline{font-size:14px}
+  .hud-actions{width:100%;gap:10px}
+  .hud-actions .btn{flex:1;min-height:50px;font-size:17px}
+  .stage{aspect-ratio:4/3}
+  .track-head h3{font-size:22px}
+  .order ol{grid-template-columns:1fr}
+  .finish{padding:0 12px}
+  .stat{min-width:0;flex:1;padding:10px 8px}
+  .done-list .t{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= SETUP ================= -->
+<div id="view-setup">
+  <header class="top">
+    <div class="brand">
+      <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div>
+        <h1>Lights Out</h1>
+        <p>The F1 study timer</p>
+      </div>
+    </div>
+    <div class="career" id="career"></div>
+  </header>
+  <div class="checker" aria-hidden="true"></div>
+
+  <main class="setup">
+    <section class="card plan" aria-labelledby="planH">
+      <h2 id="planH"><span class="num">1</span>Race plan</h2>
+      <p class="hint">Add what you want to study as stints. The tire you pick decides how long you focus, with a 5 minute pit stop between stints.</p>
+
+      <form id="taskForm" class="task-form" autocomplete="off">
+        <div class="tire-picker" id="tirePicker" role="radiogroup" aria-label="Tire compound"></div>
+        <div class="task-row">
+          <input id="taskName" type="text" maxlength="80" placeholder="e.g. Chemistry, chapter 4" aria-label="Task name">
+          <button class="btn btn-primary" type="submit">Add stint</button>
+        </div>
+      </form>
+
+      <div class="list-head">
+        <h3 id="listTitle">Your stints</h3>
+        <button class="link" id="clearAll" type="button" hidden>Clear all</button>
+      </div>
+      <ol id="stintList"></ol>
+      <div class="empty" id="emptyPlan">No stints yet. Type a task above and pick a tire to add your first one.</div>
+    </section>
+
+    <section class="card garage" aria-labelledby="carH">
+      <h2 id="carH"><span class="num">2</span>Choose your car</h2>
+      <div class="cars" id="cars"></div>
+      <h2 id="trackH"><span class="num">3</span>Choose your circuit</h2>
+      <div class="tracks" id="tracks"></div>
+    </section>
+  </main>
+
+  <div class="startbar">
+    <div class="startbar-in">
+      <div class="sum" id="summary"></div>
+      <button class="btn btn-primary" id="startBtn" type="button" disabled>Start race</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RACE ================= -->
+<div id="view-race" hidden>
+  <div class="checker" aria-hidden="true"></div>
+  <div class="race">
+    <div class="race-top" style="margin-top:18px">
+      <button class="btn btn-ghost" id="leaveBtn" type="button">← Leave race</button>
+      <div class="race-title"><span id="stintLabel"></span><b id="taskLabel" style="font-weight:inherit"></b></div>
+      <button class="btn btn-ghost" id="muteBtn" type="button" aria-pressed="false">Sound on</button>
+    </div>
+    <div class="race-grid">
+      <section class="card track-card" aria-label="Circuit">
+        <div class="track-head"><h3 id="circuitName"></h3><span id="circuitPlace"></span></div>
+        <div class="stage" id="stage">
+          <canvas id="cv"></canvas>
+          <img id="carSprite" alt="Your car" src="img/car-01.png">
+        </div>
+        <div class="lap-info"><span id="lapInfo"></span><span id="carName"></span></div>
+      </section>
+
+      <section class="card hud" id="hud" data-mode="stint" aria-live="off">
+        <div class="startlights" id="startLights" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <div id="hudMain" style="display:contents">
+          <span class="badge-state" id="badge">On track</span>
+          <div class="hud-car"><img id="hudCar" alt="" src="img/car-01.png"></div>
+          <div class="clock" id="clock" role="timer" aria-label="Time remaining">00:00</div>
+          <div class="headline" id="headline"></div>
+          <p class="subline" id="subline"></p>
+          <div class="wear" aria-hidden="true"><i id="wearBar"></i></div>
+          <div class="hud-actions">
+            <button class="btn btn-dark" id="pauseBtn" type="button">Pause</button>
+            <button class="btn btn-ghost" id="skipBtn" type="button">Box now</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card order" aria-label="Race order">
+        <h2 style="font-size:22px">Race order</h2>
+        <ol id="orderList"></ol>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ================= FINISH ================= -->
+<div id="view-finish" hidden>
+  <div class="checker" aria-hidden="true"></div>
+  <div class="finish" style="margin-top:22px">
+    <div class="flag" aria-hidden="true"></div>
+    <div class="card">
+      <h2>Chequered flag!</h2>
+      <p class="hint" id="finishMsg" style="margin:8px 0 0"></p>
+      <img class="finish-car" id="finishCar" alt="" src="img/car-01.png">
+      <div class="big">
+        <div class="stat"><b id="fFocus">0m</b><span>focused</span></div>
+        <div class="stat"><b id="fStints">0</b><span>stints</span></div>
+        <div class="stat"><b id="fCircuit" style="font-size:24px;padding-top:6px">–</b><span>circuit</span></div>
+      </div>
+      <ul class="done-list" id="doneList"></ul>
+      <button class="btn btn-primary" id="againBtn" type="button">Back to the garage</button>
+    </div>
+  </div>
+</div>
+
+<script src="tracks.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ---------- data ---------- */
+const TIRES = [
+  {id:'soft',   name:'Soft',   min:30, color:'#E10600', img:'img/tire-soft.png'},
+  {id:'medium', name:'Medium', min:45, color:'#F2B800', img:'img/tire-medium.png'},
+  {id:'hard',   name:'Hard',   min:60, color:'#3a3a3a', img:'img/tire-hard.png'},
+  {id:'inters', name:'Inters', min:15, color:'#2FA84F', img:'img/tire-inters.png'},
+  {id:'wet',    name:'Wet',    min:10, color:'#1E90D8', img:'img/tire-wet.png'}
+];
+const TIRE = Object.fromEntries(TIRES.map(t => [t.id, t]));
+const CARS = [
+  {n:'#1 Red',    c:'#D63A2F', f:'01'}, {n:'#2 Silver', c:'#2FB7B0', f:'02'},
+  {n:'#3 Navy',   c:'#1F2F5C', f:'03'}, {n:'#4 Orange', c:'#F07A1A', f:'05'},
+  {n:'#5 Yellow', c:'#F2B800', f:'04'}, {n:'#6 Wine',   c:'#9B1C22', f:'06'},
+  {n:'#7 Pearl',  c:'#E0453A', f:'07'}, {n:'#8 Pink',   c:'#D86BC9', f:'08'}
+].map(c => ({...c, img: `img/car-${c.f}.png`}));
+const TRACKS = window.TRACKS;
+const PIT_MIN = 5;
+
+/* ---------- storage ---------- */
+const KEY = 'lightsout.v1', RKEY = 'lightsout.race.v1';
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch(e){ return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const saved = store.get(KEY) || {};
+const S = {
+  tasks: Array.isArray(saved.tasks) ? saved.tasks.filter(t => t && TIRE[t.tire]) : [],
+  car: CARS[saved.car] ? saved.car : 0,
+  track: TRACKS[saved.track] ? saved.track : 7,
+  draftTire: TIRE[saved.draftTire] ? saved.draftTire : 'soft',
+  career: saved.career || {ms:0, stints:0},
+  mute: !!saved.mute
+};
+const persist = () => store.set(KEY, S);
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+function h(tag, attrs, ...kids){
+  const el = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs || {})){
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k.startsWith('aria-') && typeof v === 'boolean') el.setAttribute(k, String(v));
+    else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) if (kid != null) el.append(kid.nodeType ? kid : document.createTextNode(kid));
+  return el;
+}
+const fmtMin = m => m >= 60 ? `${Math.floor(m/60)}h${m%60 ? ' ' + (m%60) + 'm' : ''}` : `${m}m`;
+const uid = () => Math.random().toString(36).slice(2, 9);
+const SVG = {
+  up:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg>',
+  down:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg>',
+  x:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
+};
+const iconBtn = (svg, label, fn, disabled) => {
+  const b = h('button', {class:'icon-btn', type:'button', 'aria-label':label, title:label, disabled, onclick:fn});
+  b.innerHTML = svg; return b;
+};
+
+/* ---------- SETUP: render ---------- */
+function renderTirePicker(){
+  const box = $('tirePicker'); box.replaceChildren();
+  for (const t of TIRES){
+    const b = h('button', {class:'tire-opt', type:'button', role:'radio', 'aria-checked': S.draftTire === t.id,
+      style:`--tc:${t.color}`, onclick(){ S.draftTire = t.id; persist(); renderTirePicker(); }},
+      h('img', {src:t.img, alt:''}), h('b', {}, t.name), h('span', {}, t.min + ' min'));
+    box.append(b);
+  }
+}
+
+function renderPlan(){
+  const list = $('stintList'); list.replaceChildren();
+  S.tasks.forEach((t, i) => {
+    const tire = TIRE[t.tire];
+    if (i > 0) list.append(h('li', {class:'pit-gap', 'aria-hidden':'true'}, `Pit stop · ${PIT_MIN} min`));
+    const cycle = () => {
+      t.tire = TIRES[(TIRES.findIndex(x => x.id === t.tire) + 1) % TIRES.length].id;
+      persist(); renderPlan();
+    };
+    list.append(h('li', {class:'stint'},
+      h('div', {class:'badge'}, i + 1),
+      h('div', {class:'stint-main'}, h('div', {class:'stint-name'}, t.name), h('div', {class:'stint-sub'}, `${tire.name} tire · ${tire.min} min`)),
+      h('button', {class:'tirechip', type:'button', title:'Tap to change tire', 'aria-label':`${tire.name} tire, ${tire.min} minutes. Change tire`, onclick:cycle},
+        h('img', {src:tire.img, alt:''}), tire.min + 'm'),
+      h('div', {class:'acts'},
+        iconBtn(SVG.up, 'Move up', () => move(i, -1), i === 0),
+        iconBtn(SVG.down, 'Move down', () => move(i, 1), i === S.tasks.length - 1),
+        iconBtn(SVG.x, 'Remove stint', () => { S.tasks.splice(i, 1); persist(); renderPlan(); }))
+    ));
+  });
+  $('emptyPlan').hidden = S.tasks.length > 0;
+  $('clearAll').hidden = S.tasks.length === 0;
+  $('listTitle').textContent = S.tasks.length ? `Your stints (${S.tasks.length})` : 'Your stints';
+  renderSummary();
+}
+function move(i, d){
+  const j = i + d; if (j < 0 || j >= S.tasks.length) return;
+  [S.tasks[i], S.tasks[j]] = [S.tasks[j], S.tasks[i]];
+  persist(); renderPlan();
+}
+function renderSummary(){
+  const n = S.tasks.length;
+  const focus = S.tasks.reduce((a, t) => a + TIRE[t.tire].min, 0);
+  const pits = Math.max(0, n - 1) * PIT_MIN;
+  $('summary').replaceChildren(
+    ...(n ? [h('b', {}, fmtMin(focus + pits) + ' race'),
+             `${n} stint${n > 1 ? 's' : ''} · ${fmtMin(focus)} focus · ${n - 1} pit stop${n - 1 === 1 ? '' : 's'}`]
+          : [h('b', {}, 'Race not set'), 'Add at least one stint to start'])
+  );
+  $('startBtn').disabled = n === 0;
+}
+function renderGarage(){
+  const cars = $('cars'); cars.replaceChildren();
+  CARS.forEach((c, i) => cars.append(
+    h('button', {class:'cartile', type:'button', 'aria-pressed': S.car === i, onclick(){ S.car = i; persist(); renderGarage(); }},
+      h('img', {src:c.img, alt:''}), h('span', {}, c.n))));
+  const tr = $('tracks'); tr.replaceChildren();
+  TRACKS.forEach((t, i) => tr.append(
+    h('button', {class:'tracktile', type:'button', 'aria-pressed': S.track === i, 'aria-label':`${t.country}, ${t.place}`,
+      onclick(){ S.track = i; persist(); renderGarage(); }},
+      h('div', {class:'tp'}, h('img', {src:`img/track-${String(t.id).padStart(2,'0')}.png`, alt:''})),
+      h('b', {}, t.country), h('small', {}, t.place))));
+}
+function renderCareer(){
+  const m = Math.round(S.career.ms / 60000);
+  $('career').replaceChildren(...(m > 0 || S.career.stints
+    ? ['Career focus ', h('b', {}, fmtMin(m)), h('br'), `${S.career.stints} stint${S.career.stints === 1 ? '' : 's'} completed`] : []));
+}
+
+$('taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const name = $('taskName').value.trim();
+  if (!name){ $('taskName').focus(); return; }
+  if (S.tasks.length >= 20) return;
+  S.tasks.push({id:uid(), name, tire:S.draftTire});
+  $('taskName').value = ''; persist(); renderPlan(); $('taskName').focus();
+});
+$('clearAll').addEventListener('click', () => { S.tasks = []; persist(); renderPlan(); });
+
+/* ---------- sound ---------- */
+let actx = null;
+function audio(){ try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch(e){} }
+function tone(freq, start, dur, vol = .18){
+  if (S.mute || !actx) return;
+  try {
+    const o = actx.createOscillator(), g = actx.createGain(), t0 = actx.currentTime + start;
+    o.type = 'sine'; o.frequency.value = freq; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .02); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
+    o.start(t0); o.stop(t0 + dur + .05);
+  } catch(e){}
+}
+const sfx = {
+  light(){ tone(520, 0, .18); },
+  go(){ tone(1040, 0, .5, .22); },
+  stintEnd(){ buzz([250,120,250,120,400]); [0, .25, .5].forEach(d => tone(740, d, .18)); tone(990, .8, .35); },
+  pitEnd(){ buzz([200,100,200]); tone(660, 0, .15); tone(880, .2, .3); },
+  finish(){ [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .16, .3)); }
+};
+function renderMute(){ const b = $('muteBtn'); b.textContent = S.mute ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', S.mute); }
+$('muteBtn').addEventListener('click', () => { S.mute = !S.mute; persist(); renderMute(); audio(); });
+
+/* ---------- keep the screen awake while racing ---------- */
+let wake = null;
+async function keepAwake(on){
+  try {
+    if (on){ if (!wake && navigator.wakeLock){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } }
+    else if (wake){ await wake.release(); wake = null; }
+  } catch(e){}
+}
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && R && !R.paused && ['lights','stint','pit'].includes(R.phase)) keepAwake(true);
+});
+const buzz = p => { try { if (!S.mute && navigator.vibrate) navigator.vibrate(p); } catch(e){} };
+
+/* ---------- race engine ---------- */
+let R = null;                        // current race
+const speed = () => Math.max(1, Number(window.__speed) || 1);
+let lightsTimers = [];
+
+function showView(v){
+  for (const id of ['setup', 'race', 'finish']) $('view-' + id).hidden = id !== v;
+  window.scrollTo(0, 0);
+  if (v !== 'race') document.title = 'Lights Out – F1 Study Timer';
+}
+
+function startRace(){
+  if (!S.tasks.length) return;
+  audio(); keepAwake(true);
+  R = {phase:'lights', idx:0, plan:S.tasks.map(t => ({name:t.name, tire:t.tire})), car:S.car, track:S.track,
+       paused:false, endAt:0, remaining:0, durMs:1, focusMs:0, done:[]};
+  setupStage(); showView('race'); renderOrder(); paintStatic();
+  runLights();
+}
+function runLights(){
+  const el = $('startLights'), lamps = [...el.children];
+  lamps.forEach(l => l.classList.remove('on'));
+  el.hidden = false; $('hudMain').hidden = true; $('hud').dataset.mode = 'stint';
+  const gap = speed() > 20 ? 40 : 650;
+  lightsTimers.forEach(clearTimeout); lightsTimers = [];
+  lamps.forEach((l, i) => lightsTimers.push(setTimeout(() => { l.classList.add('on'); sfx.light(); }, gap * (i + 1))));
+  lightsTimers.push(setTimeout(() => lamps.forEach(l => l.classList.remove('on')), gap * 6 + gap * 1.2));
+  lightsTimers.push(setTimeout(() => { el.hidden = true; $('hudMain').hidden = false; sfx.go(); beginStint(0); }, gap * 6 + gap * 1.3));
+}
+function beginStint(i){
+  const tire = TIRE[R.plan[i].tire];
+  R.phase = 'stint'; R.idx = i; R.paused = false;
+  R.durMs = tire.min * 60000 / speed(); R.endAt = Date.now() + R.durMs; R.remaining = R.durMs;
+  paintStatic(); renderOrder(); saveRace();
+}
+function beginPit(){
+  R.phase = 'pit'; R.paused = false;
+  R.durMs = PIT_MIN * 60000 / speed(); R.endAt = Date.now() + R.durMs; R.remaining = R.durMs;
+  paintStatic(); renderOrder(); saveRace();
+}
+function leftMs(){ return R.paused ? R.remaining : Math.max(0, R.endAt - Date.now()); }
+function stintFocusMs(){           // virtual focus time actually done in the current stint
+  const tire = TIRE[R.plan[R.idx].tire];
+  return (1 - leftMs() / R.durMs) * tire.min * 60000;
+}
+function finishStint(early){
+  const ms = early ? stintFocusMs() : TIRE[R.plan[R.idx].tire].min * 60000;
+  R.focusMs += ms; S.career.ms += ms; if (!early || ms > 60000) S.career.stints++;
+  R.done.push({...R.plan[R.idx], ms}); persist();
+  if (R.idx >= R.plan.length - 1) return finishRace();
+  sfx.stintEnd(); beginPit();
+}
+function finishRace(){
+  R.phase = 'finished'; store.del(RKEY); sfx.finish(); keepAwake(false);
+  const car = CARS[R.car], tr = TRACKS[R.track];
+  $('finishCar').src = car.img; $('finishCar').alt = car.n;
+  $('fFocus').textContent = fmtMin(Math.round(R.focusMs / 60000));
+  $('fStints').textContent = R.done.length;
+  $('fCircuit').textContent = tr.place;
+  $('finishMsg').textContent = `${car.n} takes the flag at ${tr.place}. Nice work!`;
+  $('doneList').replaceChildren(...R.done.map(d => h('li', {}, h('img', {src:TIRE[d.tire].img, alt:''}), d.name,
+      h('span', {class:'t'}, `${TIRE[d.tire].name} · ${fmtMin(Math.round(d.ms / 60000))}`))));
+  renderCareer(); showView('finish');
+}
+function leaveRace(){
+  lightsTimers.forEach(clearTimeout); lightsTimers = [];
+  R = null; store.del(RKEY); keepAwake(false); showView('setup'); renderCareer();
+}
+
+/* pause / skip */
+function togglePause(){
+  if (!R || (R.phase !== 'stint' && R.phase !== 'pit')) return;
+  if (R.paused){ R.paused = false; R.endAt = Date.now() + R.remaining; }
+  else { R.remaining = leftMs(); R.paused = true; }
+  keepAwake(!R.paused); paintStatic(); saveRace();
+}
+$('pauseBtn').addEventListener('click', togglePause);
+function skipPhase(){
+  if (!R) return;
+  if (R.phase === 'stint') finishStint(true);
+  else if (R.phase === 'pit'){ sfx.pitEnd(); beginStint(R.idx + 1); }
+}
+const skipBtn = $('skipBtn');
+skipBtn.addEventListener('click', () => {
+  if (!R) return;
+  if (R.phase === 'pit') return skipPhase();
+  if (skipBtn.dataset.armed){ delete skipBtn.dataset.armed; clearTimeout(skipBtn._t); skipPhase(); }
+  else { skipBtn.dataset.armed = '1'; skipBtn.textContent = 'Sure? Tap again'; skipBtn._t = setTimeout(() => { delete skipBtn.dataset.armed; paintStatic(); }, 3000); }
+});
+$('leaveBtn').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (b.dataset.armed){ delete b.dataset.armed; b.textContent = '← Leave race'; leaveRace(); }
+  else { b.dataset.armed = '1'; b.textContent = 'Sure? Tap again'; setTimeout(() => { delete b.dataset.armed; b.textContent = '← Leave race'; }, 3000); }
+});
+$('startBtn').addEventListener('click', startRace);
+$('againBtn').addEventListener('click', () => { R = null; showView('setup'); });
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space' && R && !$('view-race').hidden && !/^(INPUT|BUTTON|TEXTAREA)$/.test(document.activeElement.tagName)){
+    e.preventDefault(); togglePause();
+  }
+});
+
+/* snapshot so a refresh doesn't lose the race */
+function saveRace(){
+  if (!R || (R.phase !== 'stint' && R.phase !== 'pit')) return;
+  store.set(RKEY, {phase:R.phase, idx:R.idx, plan:R.plan, car:R.car, track:R.track, durMs:R.durMs, remaining:leftMs(),
+                   focusMs:R.focusMs, done:R.done});
+}
+function restoreRace(){
+  const r = store.get(RKEY);
+  if (!r || !r.plan || !r.plan.length || !TRACKS[r.track] || !CARS[r.car]) return;
+  R = {...r, paused:true, endAt:0};
+  setupStage(); showView('race'); renderOrder(); paintStatic();
+}
+
+/* ---------- RACE: painting ---------- */
+const clockEl = $('clock'); let clockTxt = '';
+function setClock(txt){
+  if (txt === clockTxt) return; clockTxt = txt;
+  clockEl.replaceChildren(...[...txt].map(ch => h('span', {class: ch === ':' ? 'c' : 'd'}, ch)));
+  clockEl.setAttribute('aria-label', 'Time remaining ' + txt.replace(':', ' minutes ') + ' seconds');
+}
+function paintStatic(){
+  if (!R) return;
+  const hud = $('hud'), cur = R.plan[R.idx], tire = TIRE[cur.tire];
+  const inPit = R.phase === 'pit';
+  const next = inPit ? R.plan[R.idx + 1] : null;
+  const showTire = inPit ? TIRE[next.tire] : tire;
+  hud.dataset.mode = R.paused ? 'paused' : inPit ? 'pit' : 'stint';
+  $('badge').textContent = R.paused ? 'Paused' : inPit ? 'In the pits' : 'On track';
+  $('hudCar').src = CARS[R.car].img;
+  $('wearBar').style.setProperty('--tcol', inPit ? '#E39B00' : tire.color);
+  $('headline').replaceChildren(h('img', {class:'mini-tire', src:showTire.img, alt:''}), inPit ? 'Box, box, box' : tire.name + ' tire');
+  $('subline').replaceChildren(...(inPit
+    ? ['Stand up, stretch, grab some water. Next: ', h('b', {}, next.name), ` on ${showTire.name} (${showTire.min} min).`]
+    : [h('b', {}, cur.name), ` · ${tire.min} min stint`]));
+  $('pauseBtn').textContent = R.paused ? 'Resume' : 'Pause';
+  delete skipBtn.dataset.armed; skipBtn.textContent = inPit ? 'Rejoin now' : 'Box now';
+  const car = CARS[R.car], tr = TRACKS[R.track];
+  $('stintLabel').textContent = inPit ? `Pit stop · after stint ${R.idx + 1}` : `Stint ${R.idx + 1} / ${R.plan.length}`;
+  $('taskLabel').textContent = inPit ? '' : cur.name;
+  $('circuitName').textContent = tr.country; $('circuitPlace').textContent = tr.place;
+  $('carName').textContent = car.n;
+  $('lapInfo').replaceChildren(h('span', {}, 'Lap ', h('b', {}, `${R.idx + 1} of ${R.plan.length}`)));
+  renderOrder();
+}
+function renderOrder(){
+  if (!R) return;
+  $('orderList').replaceChildren(...R.plan.map((p, i) => {
+    const t = TIRE[p.tire];
+    const st = i < R.idx || R.phase === 'finished' ? 'done' : i === R.idx ? (R.phase === 'pit' ? 'done' : 'now') : '';
+    const mark = st === 'done' ? '✓' : st === 'now' ? '▶' : String(i + 1);
+    return h('li', {class:st}, h('span', {class:'st'}, mark), h('img', {src:t.img, alt:''}),
+      h('div', {class:'nm'}, p.name, h('small', {}, `${t.name} · ${t.min} min`)));
+  }));
+}
+
+/* ---------- stage (canvas track + car) ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), carImg = $('carSprite');
+let G = null;   // geometry in px
+function setupStage(){
+  const tr = TRACKS[R.track], car = CARS[R.car];
+  carImg.src = car.img; carImg.alt = car.n;
+  document.documentElement.style.setProperty('--car', car.c);
+  G = null;
+}
+function layoutStage(){
+  if (!R) return;
+  const tr = TRACKS[R.track];
+  const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const pad = Math.max(40, Math.min(W, H) * .14);
+  const sc = Math.min((W - 2 * pad) / tr.w, (H - 2 * pad) / tr.h);
+  const ox = (W - tr.w * sc) / 2, oy = (H - tr.h * sc) / 2;
+  const pts = [];
+  for (let i = 0; i < tr.p.length; i += 2) pts.push([ox + tr.p[i] * sc, oy + tr.p[i + 1] * sc]);
+  G = {W, H, dpr, pts, N: pts.length, rot: G ? G.rot : undefined};
+}
+window.addEventListener('resize', layoutStage);
+
+function pointAt(f){            // f in [0,1)
+  const {pts, N} = G, x = ((f % 1) + 1) % 1 * N, i = Math.floor(x), t = x - i;
+  const a = pts[i % N], b = pts[(i + 1) % N];
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function drawStage(progress){
+  if (!G || G.W !== stage.clientWidth || G.H !== stage.clientHeight) layoutStage();
+  if (!G) return;
+  const {W, H, dpr, pts, N} = G;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const path = (to) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    const n = Math.floor(to * N); for (let i = 1; i <= n; i++) ctx.lineTo(pts[i % N][0], pts[i % N][1]);
+    if (to < 1){ const p = pointAt(to); ctx.lineTo(p[0], p[1]); } else ctx.closePath(); };
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  path(1); ctx.lineWidth = 16; ctx.strokeStyle = '#EFE6D2'; ctx.stroke();
+  path(1); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1C1B1A'; ctx.stroke();
+  if (progress > 0.001){ path(Math.min(progress, 1)); ctx.lineWidth = 6; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--car'); ctx.stroke(); }
+  // start / finish line
+  const a = pts[0], b = pts[2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+  ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(dy, dx));
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++){ ctx.fillStyle = (r + c) % 2 ? '#fff' : '#1C1B1A'; ctx.fillRect(-4 + c * 4, -8 + r * 4, 4, 4); }
+  ctx.strokeStyle = '#1C1B1A'; ctx.lineWidth = 1; ctx.strokeRect(-4, -8, 8, 16);
+  ctx.restore();
+  // car
+  const f = Math.min(progress, .9999), p = pointAt(f), q = pointAt(f + 6 / N), p0 = pointAt(f - 6 / N);
+  const tx = q[0] - p0[0], ty = q[1] - p0[1];
+  const ang = Math.atan2(ty, tx) + Math.PI / 2;           // the sprite's nose points up
+  if (G.rot === undefined) G.rot = ang;
+  G.rot += Math.atan2(Math.sin(ang - G.rot), Math.cos(ang - G.rot)) * .18;
+  carImg.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%) rotate(${G.rot}rad)`;
+}
+
+/* ---------- main loop ---------- */
+let lastSave = 0, lastTitle = '';
+function tick(){
+  if (R && (R.phase === 'stint' || R.phase === 'pit')){
+    const left = leftMs();
+    if (!R.paused && left <= 0){
+      if (R.phase === 'stint') finishStint(false);
+      else { sfx.pitEnd(); beginStint(R.idx + 1); }
+      requestAnimationFrame(tick); return;
+    }
+    const secs = Math.ceil(left * speed() / 1000);
+    const txt = String(Math.floor(secs / 60)).padStart(2, '0') + ':' + String(secs % 60).padStart(2, '0');
+    setClock(txt);
+    const used = 1 - left / R.durMs;
+    $('wearBar').style.width = (R.phase === 'pit' ? (1 - used) : used) * 100 + '%';
+    drawStage(R.phase === 'stint' ? used : 0);
+    const title = `${txt} · ${R.phase === 'pit' ? 'Pit stop' : R.plan[R.idx].name}`;
+    if (title !== lastTitle){ lastTitle = title; document.title = title; }
+    if (Date.now() - lastSave > 3000){ lastSave = Date.now(); saveRace(); }
+  } else if (R && R.phase === 'lights'){
+    setClock('00:00'); drawStage(0);
+  }
+  requestAnimationFrame(tick);
+}
+// keep the clock honest when the tab is in the background (rAF is paused there)
+setInterval(() => { if (document.hidden && R && !R.paused && (R.phase === 'stint' || R.phase === 'pit') && leftMs() <= 0){
+  if (R.phase === 'stint') finishStint(false); else { sfx.pitEnd(); beginStint(R.idx + 1); } } }, 1000);
+
+/* ---------- init ---------- */
+renderTirePicker(); renderPlan(); renderGarage(); renderCareer(); renderMute();
+restoreRace();
+requestAnimationFrame(tick);
+
+window.__lightsout = {get race(){ return R; }, startRace};
+})();
+</script>
+</body>
+</html>
