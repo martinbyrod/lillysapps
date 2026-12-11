@@ -427,8 +427,9 @@ button,input{touch-action:manipulation}
   <main class="watch">
     <section class="card hud" id="swHud" data-mode="paused" aria-label="Stopwatch">
       <span class="badge-state" id="swBadge">Ready</span>
-      <div class="swtime"><div class="clock" id="swClock" role="timer" aria-label="Stopwatch">00:00</div><span class="cs" id="swCs">.00</span></div>
-      <p class="subline" id="swHint">Counts up from zero. Space starts and pauses, L records a lap.</p>
+      <div class="startlights" id="swLights" hidden aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="swtime" id="swTimeBox"><div class="clock" id="swClock" role="timer" aria-label="Stopwatch">00:00</div><span class="cs" id="swCs">.00</span></div>
+      <p class="subline" id="swHint">Counts up from zero after the start lights. Space starts and pauses, L records a lap.</p>
       <div class="hud-actions">
         <button class="btn btn-primary" id="swToggle" type="button">Start</button>
         <button class="btn btn-ghost" id="swLap" type="button" disabled>Lap</button>
@@ -436,6 +437,7 @@ button,input{touch-action:manipulation}
       <div class="hud-actions">
         <button class="btn btn-ghost" id="swReset" type="button" disabled>Reset</button>
       </div>
+      <button class="link" id="swLightsBtn" type="button" aria-pressed="true">Start lights: on</button>
     </section>
     <section class="card" id="swTrackCard" aria-label="Circuit">
       <div class="track-head"><h3 id="swCircuit"></h3><span id="swPlace"></span></div>
@@ -577,7 +579,8 @@ const S = {
   track: TRACKS[saved.track] ? saved.track : 7,
   draftTire: TIRE[saved.draftTire] ? saved.draftTire : 'soft',
   career: saved.career || {ms:0, stints:0},
-  mute: !!saved.mute
+  mute: !!saved.mute,
+  swLights: saved.swLights !== false
 };
 const persist = () => store.set(KEY, S);
 
@@ -854,6 +857,7 @@ const speed = () => Math.max(1, Number(window.__speed) || 1);
 let lightsTimers = [];
 
 function showView(v){
+  if (v !== 'watch') swCancelLights();
   for (const id of ['setup', 'log', 'watch', 'race', 'finish']) $('view-' + id).hidden = id !== v;
   $('appHeader').hidden = !(v === 'setup' || v === 'log' || v === 'watch');
   $('tabPlan').setAttribute('aria-selected', String(v !== 'log' && v !== 'watch'));
@@ -1219,11 +1223,15 @@ function paintWatch(){
 function syncWatch(){
   const ms = swMs(), mins = Math.round(ms / 60000);
   $('swHud').dataset.mode = SW.running ? 'stint' : 'paused';
-  $('swBadge').textContent = SW.running ? 'Running' : ms > 0 ? 'Paused' : 'Ready';
-  $('swToggle').textContent = SW.running ? 'Pause' : ms > 0 ? 'Resume' : 'Start';
+  const get = SWL.active;
+  $('swBadge').textContent = get ? 'Get ready' : SW.running ? 'Running' : ms > 0 ? 'Paused' : 'Ready';
+  $('swToggle').textContent = get ? 'Cancel' : SW.running ? 'Pause' : ms > 0 ? 'Resume' : 'Start';
   $('swLap').disabled = !SW.running;
-  $('swReset').disabled = ms === 0 && !SW.running;
-  $('swLog').disabled = SW.running || mins < 1;
+  $('swReset').disabled = !get && ms === 0 && !SW.running;
+  $('swLog').disabled = get || SW.running || mins < 1;
+  $('swLights').hidden = !get; $('swTimeBox').hidden = get;
+  $('swLightsBtn').textContent = 'Start lights: ' + (S.swLights ? 'on' : 'off');
+  $('swLightsBtn').setAttribute('aria-pressed', String(S.swLights));
   $('swLabel').value = SW.label || '';
   renderLaps();
   if (!SW.running && !$('view-watch').hidden) document.title = 'Lights Out – F1 Study Timer';
@@ -1237,20 +1245,39 @@ function renderLaps(){
     h('span', {class:'lt'}, fmtLapMs(t), i === best ? h('span', {class:'tag'}, 'Fastest') : null),
     h('span', {class:'tot'}, fmtLapMs(SW.laps[i])))).reverse());
 }
+const SWL = {active:false, timers:[]};          // the five start lights, like at the start of a race
+function swAwake(){ keepAwake(SW.running || SWL.active || !!(R && !R.paused && ['lights','stint','pit'].includes(R.phase))); }
+function swCancelLights(){
+  SWL.timers.forEach(clearTimeout); SWL.timers = [];
+  if (SWL.active){ SWL.active = false; swAwake(); syncWatch(); }
+  [...$('swLights').children].forEach(l => l.classList.remove('on'));
+}
+function swStartNow(){
+  SW.startAt = Date.now(); SW.running = true; swSave(); syncWatch(); paintWatch(); swAwake();
+}
+function swRunLights(){
+  audio(); SWL.active = true; swAwake(); syncWatch();
+  const lamps = [...$('swLights').children], gap = speed() > 20 ? 40 : 650;
+  lamps.forEach(l => l.classList.remove('on'));
+  lamps.forEach((l, i) => SWL.timers.push(setTimeout(() => { l.classList.add('on'); sfx.light(); }, gap * (i + 1))));
+  SWL.timers.push(setTimeout(() => lamps.forEach(l => l.classList.remove('on')), gap * 6 + gap * 1.2));
+  SWL.timers.push(setTimeout(() => { SWL.timers = []; SWL.active = false; sfx.go(); swStartNow(); }, gap * 6 + gap * 1.3));
+}
 function swToggle(){
-  if (SW.running){ SW.acc += Date.now() - SW.startAt; SW.running = false; }
-  else { SW.startAt = Date.now(); SW.running = true; }
-  swSave(); syncWatch(); paintWatch();
-  keepAwake(SW.running || !!(R && !R.paused && ['lights','stint','pit'].includes(R.phase)));
+  if (SWL.active){ swCancelLights(); return; }
+  if (SW.running){ SW.acc += Date.now() - SW.startAt; SW.running = false; swSave(); syncWatch(); paintWatch(); swAwake(); return; }
+  if (swMs() === 0 && S.swLights) swRunLights(); else swStartNow();
 }
 function swLap(){
   if (!SW.running || SW.laps.length >= 200) return;
   SW.laps.push(swMs()); swSave(); renderLaps();
 }
 function swClear(){
+  swCancelLights();
   SW.running = false; SW.startAt = 0; SW.acc = 0; SW.laps = []; swSave(); syncWatch(); paintWatch();
 }
 $('swToggle').addEventListener('click', swToggle);
+$('swLightsBtn').addEventListener('click', () => { S.swLights = !S.swLights; persist(); syncWatch(); });
 $('swLap').addEventListener('click', swLap);
 $('swReset').addEventListener('click', e => {
   const b = e.currentTarget;
