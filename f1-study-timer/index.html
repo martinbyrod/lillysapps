@@ -134,7 +134,7 @@ h1,h2,h3{font-family:var(--display);font-style:italic;font-weight:800;text-trans
 .track-head span{color:var(--muted);font-size:14px}
 .stage{position:relative;width:100%;aspect-ratio:5/4;background:#fff;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%}
-#carSprite{position:absolute;left:0;top:0;height:clamp(52px,9.5vw,74px);width:auto;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+#carSprite,#swCarSprite{position:absolute;left:0;top:0;height:clamp(52px,9.5vw,74px);width:auto;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
 .lap-info{margin-top:10px;display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
 .lap-info b{color:var(--ink)}
 
@@ -304,8 +304,10 @@ button,input{touch-action:manipulation}
 
 /* ---------- stopwatch ---------- */
 .tab.live::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle}
-.watch{max-width:720px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 48px;display:grid;gap:16px}
-.watch .hud{min-height:380px}
+.watch{max-width:1200px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"track hud" "laps save";gap:20px;align-items:start}
+#swTrackCard{grid-area:track}#swHud{grid-area:hud}#swSaveCard{grid-area:save}#swLapsCard{grid-area:laps}
+@media(max-width:900px){.watch{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "track" "save" "laps";gap:12px}}
+.watch>*{min-width:0}
 .swtime{display:flex;align-items:baseline;justify-content:center;gap:4px}
 .cs{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,56px);color:var(--muted);line-height:1;min-width:2.3ch;text-align:left}
 .watch .hud-actions .btn{min-width:140px}
@@ -321,6 +323,10 @@ button,input{touch-action:manipulation}
 #swLaps li.fast .lt{color:#6a1fe0}
 #swLaps .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#7B2FF7;color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
 @media(max-width:560px){.watch{padding:0 12px 40px}.watch .hud{min-height:0}.watch .hud-actions .btn{min-width:0;flex:1}.cs{min-width:2.1ch}}
+
+.strip{position:relative;max-width:100%;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:3px;margin:-3px;-webkit-overflow-scrolling:touch}
+.strip .tracktile{flex:none;width:104px;scroll-snap-align:start}
+.watch .lap-info{margin-top:10px}
 </style>
 </head>
 <body>
@@ -421,7 +427,6 @@ button,input{touch-action:manipulation}
   <main class="watch">
     <section class="card hud" id="swHud" data-mode="paused" aria-label="Stopwatch">
       <span class="badge-state" id="swBadge">Ready</span>
-      <div class="hud-car"><img id="swCar" alt="" src="img/car-01.png"></div>
       <div class="swtime"><div class="clock" id="swClock" role="timer" aria-label="Stopwatch">00:00</div><span class="cs" id="swCs">.00</span></div>
       <p class="subline" id="swHint">Counts up from zero. Space starts and pauses, L records a lap.</p>
       <div class="hud-actions">
@@ -432,7 +437,17 @@ button,input{touch-action:manipulation}
         <button class="btn btn-ghost" id="swReset" type="button" disabled>Reset</button>
       </div>
     </section>
-    <section class="card" aria-labelledby="swSaveH">
+    <section class="card" id="swTrackCard" aria-label="Circuit">
+      <div class="track-head"><h3 id="swCircuit"></h3><span id="swPlace"></span></div>
+      <div class="stage" id="swStage">
+        <canvas id="swCv"></canvas>
+        <img id="swCarSprite" alt="" src="img/car-01.png">
+      </div>
+      <div class="lap-info"><span id="swLapInfo"></span><span>One lap every 15 min</span></div>
+      <h3 style="margin:18px 0 8px;font-size:18px;color:var(--muted)">Pick a circuit</h3>
+      <div class="strip" id="swTracks" role="group" aria-label="Circuits"></div>
+    </section>
+    <section class="card" id="swSaveCard" aria-labelledby="swSaveH">
       <h3 id="swSaveH">Save to your study log</h3>
       <div class="task-row">
         <input id="swLabel" type="text" maxlength="80" placeholder="What did you study? (optional)" aria-label="What did you study" autocomplete="off" enterkeyhint="done">
@@ -440,7 +455,7 @@ button,input{touch-action:manipulation}
       </div>
       <p class="plan-msg" id="swMsg" aria-live="polite"></p>
     </section>
-    <section class="card" aria-labelledby="swLapsH">
+    <section class="card" id="swLapsCard" aria-labelledby="swLapsH">
       <h2 id="swLapsH" style="font-size:22px">Laps</h2>
       <p class="hint" id="swNoLaps" style="margin:6px 0 0">No laps yet. Tap Lap while the stopwatch is running to record a split.</p>
       <ol id="swLaps"></ol>
@@ -845,7 +860,7 @@ function showView(v){
   $('tabWatch').setAttribute('aria-selected', String(v === 'watch'));
   $('tabLog').setAttribute('aria-selected', String(v === 'log'));
   if (v === 'log') renderLog();
-  if (v === 'watch'){ $('swCar').src = CARS[S.car].img; syncWatch(); paintWatch(); }
+  if (v === 'watch'){ swStage.set(S.track, S.car); renderSwTracks(true); syncWatch(); paintWatch(); }
   window.scrollTo(0, 0);
   if (v !== 'race') document.title = 'Lights Out – F1 Study Timer';
 }
@@ -1063,60 +1078,70 @@ function renderOrder(){
 }
 
 /* ---------- stage (canvas track + car) ---------- */
-const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage'), carImg = $('carSprite');
-let G = null;   // geometry in px
+// One stage = a canvas that draws a circuit, plus a car sprite that drives round it.
+// The race and the stopwatch each make their own.
+function makeStage(stageEl, cvEl, carEl){
+  const ctx = cvEl.getContext('2d');
+  let G = null, tr = null, color = '#E10600';
+  const pointAt = f => {            // f in [0,1)
+    const {pts, N} = G, x = ((f % 1) + 1) % 1 * N, i = Math.floor(x), t = x - i;
+    const a = pts[i % N], b = pts[(i + 1) % N];
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  };
+  const st = {
+    set(trackIdx, carIdx){
+      tr = TRACKS[trackIdx]; const car = CARS[carIdx];
+      carEl.src = car.img; carEl.alt = car.n; color = car.c; G = null;
+    },
+    layout(){
+      if (!tr) return;
+      const W = stageEl.clientWidth, H = stageEl.clientHeight; if (!W || !H) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+      cvEl.width = Math.round(W * dpr); cvEl.height = Math.round(H * dpr);
+      const pad = Math.max(40, Math.min(W, H) * .14);
+      const sc = Math.min((W - 2 * pad) / tr.w, (H - 2 * pad) / tr.h);
+      const ox = (W - tr.w * sc) / 2, oy = (H - tr.h * sc) / 2;
+      const pts = [];
+      for (let i = 0; i < tr.p.length; i += 2) pts.push([ox + tr.p[i] * sc, oy + tr.p[i + 1] * sc]);
+      G = {W, H, dpr, pts, N: pts.length, rot: G ? G.rot : undefined};
+    },
+    draw(progress){
+      if (!tr) return;
+      if (!G || G.W !== stageEl.clientWidth || G.H !== stageEl.clientHeight) st.layout();
+      if (!G) return;
+      const {W, H, dpr, pts, N} = G;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      const path = (to) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+        const n = Math.floor(to * N); for (let i = 1; i <= n; i++) ctx.lineTo(pts[i % N][0], pts[i % N][1]);
+        if (to < 1){ const p = pointAt(to); ctx.lineTo(p[0], p[1]); } else ctx.closePath(); };
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      path(1); ctx.lineWidth = 16; ctx.strokeStyle = '#EFE6D2'; ctx.stroke();
+      path(1); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1C1B1A'; ctx.stroke();
+      if (progress > 0.001){ path(Math.min(progress, 1)); ctx.lineWidth = 6; ctx.strokeStyle = color; ctx.stroke(); }
+      // start / finish line
+      const a = pts[0], b = pts[2], dx = b[0] - a[0], dy = b[1] - a[1];
+      ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(dy, dx));
+      for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++){ ctx.fillStyle = (r + c) % 2 ? '#fff' : '#1C1B1A'; ctx.fillRect(-4 + c * 4, -8 + r * 4, 4, 4); }
+      ctx.strokeStyle = '#1C1B1A'; ctx.lineWidth = 1; ctx.strokeRect(-4, -8, 8, 16);
+      ctx.restore();
+      // car
+      const f = Math.min(progress, .9999), p = pointAt(f), q = pointAt(f + 6 / N), p0 = pointAt(f - 6 / N);
+      const ang = Math.atan2(q[1] - p0[1], q[0] - p0[0]) + Math.PI / 2;     // the sprite's nose points up
+      if (G.rot === undefined) G.rot = ang;
+      G.rot += Math.atan2(Math.sin(ang - G.rot), Math.cos(ang - G.rot)) * .18;
+      carEl.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%) rotate(${G.rot}rad)`;
+    }
+  };
+  return st;
+}
+const raceStage = makeStage($('stage'), $('cv'), $('carSprite'));
+const swStage = makeStage($('swStage'), $('swCv'), $('swCarSprite'));
 function setupStage(){
-  const tr = TRACKS[R.track], car = CARS[R.car];
-  carImg.src = car.img; carImg.alt = car.n;
-  document.documentElement.style.setProperty('--car', car.c);
-  G = null;
+  raceStage.set(R.track, R.car);
+  document.documentElement.style.setProperty('--car', CARS[R.car].c);
 }
-function layoutStage(){
-  if (!R) return;
-  const tr = TRACKS[R.track];
-  const W = stage.clientWidth, H = stage.clientHeight; if (!W || !H) return;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
-  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const pad = Math.max(40, Math.min(W, H) * .14);
-  const sc = Math.min((W - 2 * pad) / tr.w, (H - 2 * pad) / tr.h);
-  const ox = (W - tr.w * sc) / 2, oy = (H - tr.h * sc) / 2;
-  const pts = [];
-  for (let i = 0; i < tr.p.length; i += 2) pts.push([ox + tr.p[i] * sc, oy + tr.p[i + 1] * sc]);
-  G = {W, H, dpr, pts, N: pts.length, rot: G ? G.rot : undefined};
-}
-window.addEventListener('resize', layoutStage);
-
-function pointAt(f){            // f in [0,1)
-  const {pts, N} = G, x = ((f % 1) + 1) % 1 * N, i = Math.floor(x), t = x - i;
-  const a = pts[i % N], b = pts[(i + 1) % N];
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-}
-function drawStage(progress){
-  if (!G || G.W !== stage.clientWidth || G.H !== stage.clientHeight) layoutStage();
-  if (!G) return;
-  const {W, H, dpr, pts, N} = G;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const path = (to) => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
-    const n = Math.floor(to * N); for (let i = 1; i <= n; i++) ctx.lineTo(pts[i % N][0], pts[i % N][1]);
-    if (to < 1){ const p = pointAt(to); ctx.lineTo(p[0], p[1]); } else ctx.closePath(); };
-  ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-  path(1); ctx.lineWidth = 16; ctx.strokeStyle = '#EFE6D2'; ctx.stroke();
-  path(1); ctx.lineWidth = 2.5; ctx.strokeStyle = '#1C1B1A'; ctx.stroke();
-  if (progress > 0.001){ path(Math.min(progress, 1)); ctx.lineWidth = 6; ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--car'); ctx.stroke(); }
-  // start / finish line
-  const a = pts[0], b = pts[2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
-  ctx.save(); ctx.translate(a[0], a[1]); ctx.rotate(Math.atan2(dy, dx));
-  for (let r = 0; r < 4; r++) for (let c = 0; c < 2; c++){ ctx.fillStyle = (r + c) % 2 ? '#fff' : '#1C1B1A'; ctx.fillRect(-4 + c * 4, -8 + r * 4, 4, 4); }
-  ctx.strokeStyle = '#1C1B1A'; ctx.lineWidth = 1; ctx.strokeRect(-4, -8, 8, 16);
-  ctx.restore();
-  // car
-  const f = Math.min(progress, .9999), p = pointAt(f), q = pointAt(f + 6 / N), p0 = pointAt(f - 6 / N);
-  const tx = q[0] - p0[0], ty = q[1] - p0[1];
-  const ang = Math.atan2(ty, tx) + Math.PI / 2;           // the sprite's nose points up
-  if (G.rot === undefined) G.rot = ang;
-  G.rot += Math.atan2(Math.sin(ang - G.rot), Math.cos(ang - G.rot)) * .18;
-  carImg.style.transform = `translate(${p[0]}px,${p[1]}px) translate(-50%,-50%) rotate(${G.rot}rad)`;
-}
+const drawStage = p => raceStage.draw(p);
+window.addEventListener('resize', () => { if (R) raceStage.layout(); if (!$('view-watch').hidden) swStage.layout(); });
 
 /* ---------- main loop ---------- */
 let lastSave = 0, lastTitle = '';
@@ -1172,9 +1197,23 @@ function digits(el, txt){
   if (el._t === txt) return; el._t = txt;
   el.replaceChildren(...[...txt].map(ch => h('span', {class: ch === ':' ? 'c' : 'd'}, ch)));
 }
+const SW_LAP_MS = 15 * 60000;          // the car drives one lap of the circuit every 15 minutes
+let swLapShown = -1;
+function renderSwTracks(center){
+  const strip = $('swTracks'), tr = TRACKS[S.track];
+  strip.replaceChildren(...TRACKS.map((t, i) => h('button', {class:'tracktile', type:'button', 'aria-pressed': S.track === i, 'aria-label':`${t.country}, ${t.place}`,
+    onclick(){ S.track = i; persist(); swStage.set(S.track, S.car); swLapShown = -1; renderSwTracks(false); renderGarage(); paintWatch(); }},
+    h('div', {class:'tp'}, h('img', {src:`img/track-${String(t.id).padStart(2,'0')}.png`, alt:''})),
+    h('b', {}, t.country), h('small', {}, t.place))));
+  $('swCircuit').textContent = tr.country; $('swPlace').textContent = tr.place;
+  if (center){ const sel = strip.children[S.track]; if (sel) strip.scrollLeft = Math.max(0, sel.offsetLeft - (strip.clientWidth - sel.offsetWidth) / 2); }
+}
 function paintWatch(){
   const ms = swMs(), f = fmtSW(ms);
   digits($('swClock'), f.main); $('swCs').textContent = f.cs;
+  swStage.draw((ms % SW_LAP_MS) / SW_LAP_MS);
+  const laps = Math.floor(ms / SW_LAP_MS);
+  if (laps !== swLapShown){ swLapShown = laps; $('swLapInfo').replaceChildren('Circuit lap ', h('b', {}, String(laps + 1))); }
   if (SW.running && !$('view-watch').hidden) document.title = `${f.main} · Stopwatch`;
 }
 function syncWatch(){
