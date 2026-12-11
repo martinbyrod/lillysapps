@@ -304,9 +304,10 @@ button,input{touch-action:manipulation}
 
 /* ---------- stopwatch ---------- */
 .tab.live::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle}
-.watch{max-width:720px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.watch{max-width:1200px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 48px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-template-areas:"track hud" "laps save";gap:20px;align-items:start}
+#swTrackCard{grid-area:track}#swHud{grid-area:hud}#swSaveCard{grid-area:save}#swLapsCard{grid-area:laps}
+@media(max-width:900px){.watch{grid-template-columns:minmax(0,1fr);grid-template-areas:"hud" "track" "save" "laps";gap:12px}}
 .watch>*{min-width:0}
-.watch .hud{min-height:380px}
 .swtime{display:flex;align-items:baseline;justify-content:center;gap:4px}
 .cs{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,56px);color:var(--muted);line-height:1;min-width:2.3ch;text-align:left}
 .watch .hud-actions .btn{min-width:140px}
@@ -436,7 +437,7 @@ button,input{touch-action:manipulation}
         <button class="btn btn-ghost" id="swReset" type="button" disabled>Reset</button>
       </div>
     </section>
-    <section class="card" aria-label="Circuit">
+    <section class="card" id="swTrackCard" aria-label="Circuit">
       <div class="track-head"><h3 id="swCircuit"></h3><span id="swPlace"></span></div>
       <div class="stage" id="swStage">
         <canvas id="swCv"></canvas>
@@ -446,7 +447,7 @@ button,input{touch-action:manipulation}
       <h3 style="margin:18px 0 8px;font-size:18px;color:var(--muted)">Pick a circuit</h3>
       <div class="strip" id="swTracks" role="group" aria-label="Circuits"></div>
     </section>
-    <section class="card" aria-labelledby="swSaveH">
+    <section class="card" id="swSaveCard" aria-labelledby="swSaveH">
       <h3 id="swSaveH">Save to your study log</h3>
       <div class="task-row">
         <input id="swLabel" type="text" maxlength="80" placeholder="What did you study? (optional)" aria-label="What did you study" autocomplete="off" enterkeyhint="done">
@@ -454,7 +455,7 @@ button,input{touch-action:manipulation}
       </div>
       <p class="plan-msg" id="swMsg" aria-live="polite"></p>
     </section>
-    <section class="card" aria-labelledby="swLapsH">
+    <section class="card" id="swLapsCard" aria-labelledby="swLapsH">
       <h2 id="swLapsH" style="font-size:22px">Laps</h2>
       <p class="hint" id="swNoLaps" style="margin:6px 0 0">No laps yet. Tap Lap while the stopwatch is running to record a split.</p>
       <ol id="swLaps"></ol>
