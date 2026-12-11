@@ -237,12 +237,96 @@ button,input{touch-action:manipulation}
   .stat{min-width:0;flex:1;padding:10px 8px}
   .done-list .t{font-size:12px}
 }
+
+/* ---------- tabs + header ---------- */
+.tabs{display:flex;background:#efe6d0;border-radius:12px;padding:4px;gap:4px}
+.tab{border:0;background:transparent;border-radius:9px;padding:9px 18px;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;letter-spacing:.04em;font-size:17px;color:var(--muted)}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+
+/* ---------- study log ---------- */
+.logpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;max-width:1200px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 60px;align-items:start}
+.logpage .stack{display:grid;gap:22px}
+@media(max-width:900px){.logpage{grid-template-columns:1fr}}
+.totals{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}
+.totals .stat{min-width:0;padding:10px 8px;text-align:center}
+.totals .stat b{font-size:28px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:150px;border-bottom:2px solid var(--line);padding-top:6px}
+.bar{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar span{font-size:10.5px;font-weight:600;line-height:1;margin-bottom:3px;white-space:nowrap}
+.bar i{display:block;width:100%;max-width:26px;background:var(--red);border-radius:5px 5px 1px 1px;min-height:2px}
+.bar.zero i{background:#e4d9c2}
+.bar.today i{background:var(--ink)}
+.bar-labels{display:flex;gap:5px;margin-top:5px}
+.bar-labels small{flex:1;min-width:0;text-align:center;font-size:10.5px;color:var(--muted)}
+.sub{font-size:18px;color:var(--muted);margin:4px 0 8px}
+.manual{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.manual .full{grid-column:1/-1}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px;font-weight:600}
+.field input{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+.field input:focus{outline:3px solid color-mix(in srgb,var(--red) 35%,transparent);border-color:var(--red)}
+.msg{min-height:20px;font-size:14px;font-weight:600;color:var(--green);margin:8px 0 0}
+.msg.err{color:var(--red)}
+.day{margin-bottom:16px}
+.day-h{display:flex;justify-content:space-between;font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:19px;margin-bottom:6px}
+.entry{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:6px 8px 6px 10px;margin-bottom:6px}
+.entry img,.entry .pen{width:28px;height:28px;object-fit:contain;flex:none}
+.entry .pen{display:grid;place-items:center;color:var(--muted);font-size:18px}
+.entry .nm{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere;line-height:1.2}
+.entry .nm small{display:block;font-weight:500;color:var(--muted)}
+.entry .t{color:var(--ink);font-weight:600;white-space:nowrap}
+.icon-btn.armed{width:auto;padding:0 10px;color:#fff;background:var(--red);border-color:var(--red);font-size:13px;font-weight:600}
+@media(max-width:560px){
+  .totals{grid-template-columns:repeat(2,1fr)}
+  .bars,.bar-labels{gap:3px}
+  .manual .third{grid-column:auto}
+  .tabs{width:100%}.tab{flex:1;padding:10px 4px;font-size:15px;white-space:nowrap}
+  .top{flex-wrap:wrap}
+}
+
+/* ---------- editing the plan during a race ---------- */
+.order ol{grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr))!important}
+.order li{display:block!important;padding:8px 8px 8px 12px!important}
+.orow{display:flex;align-items:center;gap:8px}
+.order li img.ti{width:34px;height:34px;object-fit:contain;flex:none}
+.name-edit{flex:1;min-width:0;font:inherit;font-weight:600;padding:7px 10px;border:1.5px solid var(--red);border-radius:8px;background:#fff;color:var(--ink)}
+.order .acts{display:flex;gap:4px;flex:none}
+.order .icon-btn{width:34px;height:34px}
+.mini-picker{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.mtb{display:flex;align-items:center;gap:4px;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:2px 10px 2px 3px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.mtb img{width:24px;height:24px;object-fit:contain}
+.mtb[aria-pressed="true"]{border-color:var(--tc);background:color-mix(in srgb,var(--tc) 14%,#fff)}
+.mtb:disabled{opacity:.35;cursor:not-allowed}
+.add-panel{margin-top:18px;padding-top:14px;border-top:2px dashed var(--line)}
+.add-panel h3{font-size:18px;color:var(--muted);margin-bottom:10px}
+.plan-msg{min-height:20px;margin:6px 0 0;font-size:14px;color:var(--red);font-weight:600}
+.edit-hint{font-family:var(--body);font-style:normal;font-weight:500;text-transform:none;font-size:13px;color:var(--muted);margin-left:6px;letter-spacing:0}
+@media(max-width:560px){.order .icon-btn{width:36px;height:36px}.order .acts{gap:3px}}
+
+/* ---------- stopwatch ---------- */
+.tab.live::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:6px;vertical-align:middle}
+.watch{max-width:720px;margin:8px auto 0;padding:0 clamp(16px,4vw,40px) 48px;display:grid;gap:16px}
+.watch .hud{min-height:380px}
+.swtime{display:flex;align-items:baseline;justify-content:center;gap:4px}
+.cs{font-family:var(--display);font-weight:700;font-size:clamp(36px,7vw,56px);color:var(--muted);line-height:1;min-width:2.3ch;text-align:left}
+.watch .hud-actions .btn{min-width:140px}
+.watch .hud-actions .btn-primary{min-width:170px}
+.watch h3{font-size:18px;color:var(--muted);margin-bottom:10px}
+.watch .task-row input{flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:46px}
+#swLaps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
+#swLaps li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-variant-numeric:tabular-nums}
+#swLaps .ln{font-family:var(--display);font-style:italic;font-weight:800;text-transform:uppercase;font-size:17px;min-width:3.4em}
+#swLaps .lt{font-weight:600;font-size:18px}
+#swLaps .tot{color:var(--muted);font-size:14px}
+#swLaps li.fast{border-color:#7B2FF7;background:#f6f0ff}
+#swLaps li.fast .lt{color:#6a1fe0}
+#swLaps .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:#7B2FF7;color:#fff;border-radius:99px;padding:2px 8px;margin-left:8px;vertical-align:middle}
+@media(max-width:560px){.watch{padding:0 12px 40px}.watch .hud{min-height:0}.watch .hud-actions .btn{min-width:0;flex:1}.cs{min-width:2.1ch}}
 </style>
 </head>
 <body>
 
-<!-- ================= SETUP ================= -->
-<div id="view-setup">
+<!-- ================= HEADER (setup + log) ================= -->
+<div id="appHeader">
   <header class="top">
     <div class="brand">
       <div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -251,22 +335,29 @@ button,input{touch-action:manipulation}
         <p>The F1 study timer</p>
       </div>
     </div>
-    <div class="career" id="career"></div>
+    <nav class="tabs" aria-label="Pages">
+      <button class="tab" id="tabPlan" type="button" aria-selected="true">Race</button>
+      <button class="tab" id="tabWatch" type="button" aria-selected="false">Stopwatch</button>
+      <button class="tab" id="tabLog" type="button" aria-selected="false">Study log</button>
+    </nav>
   </header>
   <div class="checker" aria-hidden="true"></div>
+</div>
 
+<!-- ================= SETUP ================= -->
+<div id="view-setup">
   <main class="setup">
     <section class="card plan" aria-labelledby="planH">
       <h2 id="planH"><span class="num">1</span>Race plan</h2>
       <p class="hint">Add what you want to study as stints. The tire you pick decides how long you focus, with a 5 minute pit stop between stints.</p>
 
-      <form id="taskForm" class="task-form" autocomplete="off">
+      <div id="taskForm" class="task-form">
         <div class="tire-picker" id="tirePicker" role="radiogroup" aria-label="Tire compound"></div>
         <div class="task-row">
-          <input id="taskName" type="text" maxlength="80" placeholder="e.g. Chemistry, chapter 4" aria-label="Task name">
-          <button class="btn btn-primary" type="submit">Add stint</button>
+          <input id="taskName" type="text" maxlength="80" placeholder="e.g. Chemistry, chapter 4" aria-label="Task name" autocomplete="off" enterkeyhint="done">
+          <button class="btn btn-primary" id="addBtn" type="button">Add stint</button>
         </div>
-      </form>
+      </div>
 
       <div class="list-head">
         <h3 id="listTitle">Your stints</h3>
@@ -290,6 +381,71 @@ button,input{touch-action:manipulation}
       <button class="btn btn-primary" id="startBtn" type="button" disabled>Start race</button>
     </div>
   </div>
+</div>
+
+<!-- ================= LOG ================= -->
+<div id="view-log" hidden>
+  <main class="logpage">
+    <div class="stack">
+      <section class="card" aria-labelledby="logH">
+        <h2 id="logH">Study log</h2>
+        <p class="hint" id="logStatus" style="margin-bottom:0"></p>
+        <div class="totals" id="logTotals"></div>
+        <h3 class="sub">Last 14 days</h3>
+        <div class="bars" id="logBars" role="img" aria-label="Study time per day for the last 14 days"></div>
+        <div class="bar-labels" id="logBarLabels" aria-hidden="true"></div>
+      </section>
+      <section class="card" aria-labelledby="manH">
+        <h2 id="manH">Add time by hand</h2>
+        <p class="hint">Studied away from the timer? Log it here.</p>
+        <div class="manual">
+          <div class="field full"><label for="mDate">Date</label><input id="mDate" type="date"></div>
+          <div class="field"><label for="mH">Hours</label><input id="mH" type="number" inputmode="numeric" min="0" max="24" placeholder="0"></div>
+          <div class="field"><label for="mM">Minutes</label><input id="mM" type="number" inputmode="numeric" min="0" max="59" placeholder="30"></div>
+          <div class="field full"><label for="mTask">What did you study? (optional)</label><input id="mTask" type="text" maxlength="80" placeholder="e.g. Reading, history"></div>
+          <button class="btn btn-primary full" id="mAdd" type="button">Add to log</button>
+        </div>
+        <p class="msg" id="mMsg" aria-live="polite"></p>
+      </section>
+    </div>
+    <section class="card" aria-labelledby="histH">
+      <h2 id="histH" style="margin-bottom:14px">History</h2>
+      <div id="logList"></div>
+      <button class="btn btn-ghost" id="logMore" type="button" hidden style="width:100%">Show earlier days</button>
+    </section>
+  </main>
+</div>
+
+<!-- ================= STOPWATCH ================= -->
+<div id="view-watch" hidden>
+  <main class="watch">
+    <section class="card hud" id="swHud" data-mode="paused" aria-label="Stopwatch">
+      <span class="badge-state" id="swBadge">Ready</span>
+      <div class="hud-car"><img id="swCar" alt="" src="img/car-01.png"></div>
+      <div class="swtime"><div class="clock" id="swClock" role="timer" aria-label="Stopwatch">00:00</div><span class="cs" id="swCs">.00</span></div>
+      <p class="subline" id="swHint">Counts up from zero. Space starts and pauses, L records a lap.</p>
+      <div class="hud-actions">
+        <button class="btn btn-primary" id="swToggle" type="button">Start</button>
+        <button class="btn btn-ghost" id="swLap" type="button" disabled>Lap</button>
+      </div>
+      <div class="hud-actions">
+        <button class="btn btn-ghost" id="swReset" type="button" disabled>Reset</button>
+      </div>
+    </section>
+    <section class="card" aria-labelledby="swSaveH">
+      <h3 id="swSaveH">Save to your study log</h3>
+      <div class="task-row">
+        <input id="swLabel" type="text" maxlength="80" placeholder="What did you study? (optional)" aria-label="What did you study" autocomplete="off" enterkeyhint="done">
+        <button class="btn btn-dark" id="swLog" type="button" disabled>Add to log</button>
+      </div>
+      <p class="plan-msg" id="swMsg" aria-live="polite"></p>
+    </section>
+    <section class="card" aria-labelledby="swLapsH">
+      <h2 id="swLapsH" style="font-size:22px">Laps</h2>
+      <p class="hint" id="swNoLaps" style="margin:6px 0 0">No laps yet. Tap Lap while the stopwatch is running to record a split.</p>
+      <ol id="swLaps"></ol>
+    </section>
+  </main>
 </div>
 
 <!-- ================= RACE ================= -->
@@ -324,12 +480,22 @@ button,input{touch-action:manipulation}
             <button class="btn btn-dark" id="pauseBtn" type="button">Pause</button>
             <button class="btn btn-ghost" id="skipBtn" type="button">Box now</button>
           </div>
+          <button class="link" id="hudAddBtn" type="button">+ Add a stint to this race</button>
         </div>
       </section>
 
-      <section class="card order" aria-label="Race order">
-        <h2 style="font-size:22px">Race order</h2>
+      <section class="card order" aria-label="Race plan">
+        <h2 style="font-size:22px">Race plan <span class="edit-hint">add or change stints any time</span></h2>
+        <p class="plan-msg" id="planMsg" aria-live="polite"></p>
         <ol id="orderList"></ol>
+        <div class="add-panel">
+          <h3>Add a stint to the end</h3>
+          <div class="task-row">
+            <input id="raceTaskName" type="text" maxlength="80" placeholder="e.g. Flashcards" aria-label="New stint name" autocomplete="off" enterkeyhint="done" style="flex:1;min-width:0;font:inherit;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:#fff;color:var(--ink);min-height:46px">
+            <button class="btn btn-primary" id="raceAddBtn" type="button">Add stint</button>
+          </div>
+          <div class="mini-picker" id="raceAddTires" role="group" aria-label="Tire for the new stint"></div>
+        </div>
       </section>
     </div>
   </div>
@@ -350,7 +516,11 @@ button,input{touch-action:manipulation}
         <div class="stat"><b id="fCircuit" style="font-size:24px;padding-top:6px">–</b><span>circuit</span></div>
       </div>
       <ul class="done-list" id="doneList"></ul>
-      <button class="btn btn-primary" id="againBtn" type="button">Back to the garage</button>
+      <p class="hint" id="logNote" style="margin:0 0 14px"></p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-primary" id="againBtn" type="button">Back to the garage</button>
+        <button class="btn btn-ghost" id="finishLogBtn" type="button">View study log</button>
+      </div>
     </div>
   </div>
 </div>
@@ -414,6 +584,7 @@ const uid = () => Math.random().toString(36).slice(2, 9);
 const SVG = {
   up:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10l5-5 5 5"/></svg>',
   down:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l5 5 5-5"/></svg>',
+  pen:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5l.8-3.2 7.6-7.6 2.4 2.4-7.6 7.6z"/></svg>',
   x:'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>'
 };
 const iconBtn = (svg, label, fn, disabled) => {
@@ -485,20 +656,16 @@ function renderGarage(){
       h('div', {class:'tp'}, h('img', {src:`img/track-${String(t.id).padStart(2,'0')}.png`, alt:''})),
       h('b', {}, t.country), h('small', {}, t.place))));
 }
-function renderCareer(){
-  const m = Math.round(S.career.ms / 60000);
-  $('career').replaceChildren(...(m > 0 || S.career.stints
-    ? ['Career focus ', h('b', {}, fmtMin(m)), h('br'), `${S.career.stints} stint${S.career.stints === 1 ? '' : 's'} completed`] : []));
-}
 
-$('taskForm').addEventListener('submit', e => {
-  e.preventDefault();
+function addTask(){
   const name = $('taskName').value.trim();
   if (!name){ $('taskName').focus(); return; }
   if (S.tasks.length >= 20) return;
   S.tasks.push({id:uid(), name, tire:S.draftTire});
   $('taskName').value = ''; persist(); renderPlan(); $('taskName').focus();
-});
+}
+$('addBtn').addEventListener('click', addTask);
+$('taskName').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addTask(); } });
 $('clearAll').addEventListener('click', () => { S.tasks = []; persist(); renderPlan(); });
 
 /* ---------- sound ---------- */
@@ -523,6 +690,136 @@ const sfx = {
 function renderMute(){ const b = $('muteBtn'); b.textContent = S.mute ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', S.mute); }
 $('muteBtn').addEventListener('click', () => { S.mute = !S.mute; persist(); renderMute(); audio(); });
 
+/* ---------- study log ---------- */
+const LKEY = 'lightsout.log.v1', DAYRE = /^\d{4}-\d{2}-\d{2}$/;
+const Log = {days: store.get(LKEY) || {}, mode: 'local', note: '', who: '', col: null, q: Promise.resolve()};
+const pad2 = n => String(n).padStart(2, '0');
+const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`; };
+const daysBack = n => { const d = new Date(); d.setDate(d.getDate() - n); return dayKey(d); };
+const sumMins = a => a.reduce((x, e) => x + (Number(e.mins) || 0), 0);
+const dayMins = k => sumMins(Log.days[k] || []);
+
+Log.add = function(e){
+  const entry = {id: uid() + Date.now().toString(36), ts: e.ts || Date.now(), mins: Math.max(1, Math.round(e.mins)),
+                 task: String(e.task || '').slice(0, 80), tire: e.tire || '', src: e.src || 'timer'};
+  const k = e.day || dayKey(entry.ts);
+  (Log.days[k] = Log.days[k] || []).push(entry);
+  Log.commit(k);
+};
+Log.remove = function(k, id){
+  const a = Log.days[k]; if (!a) return;
+  const i = a.findIndex(x => x.id === id); if (i < 0) return;
+  a.splice(i, 1); if (!a.length) delete Log.days[k];
+  Log.commit(k);
+};
+Log.commit = function(k){
+  if (Log.mode === 'cloud'){
+    const entries = Log.days[k] ? Log.days[k].map(x => ({...x})) : null, col = Log.col;
+    Log.q = Log.q.then(() => entries ? col.doc(k).set({day: k, entries}) : col.doc(k).delete())
+      .catch(() => { Log.note = 'The last change could not be saved to your account.'; renderLogStatus(); });
+  } else store.set(LKEY, Log.days);
+  if (!$('view-log').hidden) renderLog();
+};
+function logStint(p, ms){
+  const mins = Math.round(ms / 60000);
+  if (mins >= 1) Log.add({task: p.name, tire: p.tire, mins});
+}
+
+async function initCloud(){
+  try {
+    if (!(window.claude && window.claude.use)) return;
+    const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+    if (!db || !user) return;
+    const id = await user.id(); if (!id) return;
+    try { const me = await user.me(); Log.who = [me.name, me.email].filter(Boolean).join(' · '); } catch(e){}
+    const col = db.collection('data/users/' + id);
+    const timer = setTimeout(() => { Log.note = 'Still reaching your account. Showing what is saved on this device.'; renderLogStatus(); }, 10000);
+    col.onSnapshot(snap => {
+      if (Log.mode !== 'cloud' && snap.metadata.fromCache) return;        // wait for the real answer first
+      const days = {};
+      snap.docs.forEach(d => { const v = d.data() || {}; if (DAYRE.test(d.id) && Array.isArray(v.entries) && v.entries.length) days[d.id] = v.entries; });
+      const first = Log.mode !== 'cloud';
+      const local = first ? (store.get(LKEY) || {}) : null;
+      Log.days = days; Log.col = col; Log.mode = 'cloud'; Log.note = ''; clearTimeout(timer);
+      if (first && local){                                                 // bring over anything logged on this device earlier
+        for (const [k, es] of Object.entries(local)){
+          const have = new Set((days[k] || []).map(x => x.id)), add = es.filter(x => x && !have.has(x.id));
+          if (add.length){ days[k] = (days[k] || []).concat(add); Log.commit(k); }
+        }
+        store.del(LKEY);
+      }
+      renderLogStatus(); if (!$('view-log').hidden) renderLog();
+    }, () => { Log.note = 'Could not reach your account, so this device is keeping the log for now.'; renderLogStatus(); });
+  } catch(e){}
+}
+
+function armDelete(btn, fn){
+  let armed = false, t; const orig = btn.innerHTML;
+  btn.addEventListener('click', () => {
+    if (!armed){ armed = true; btn.textContent = 'Delete?'; btn.classList.add('armed');
+      t = setTimeout(() => { armed = false; btn.innerHTML = orig; btn.classList.remove('armed'); }, 3000); }
+    else { clearTimeout(t); fn(); }
+  });
+}
+function renderLogStatus(){
+  const el = $('logStatus'); if (!el) return;
+  el.textContent = (Log.mode === 'cloud'
+    ? (Log.who ? `Signed in as ${Log.who}. ` : '') + 'Your hours are saved to your Claude account, so they follow you across devices.'
+    : 'Saved in this browser only. Open the page while signed in to Claude to keep your hours across devices.')
+    + (Log.note ? ' ' + Log.note : '');
+}
+let logLimit = 14;
+function renderLog(){
+  renderLogStatus();
+  const todayK = daysBack(0);
+  let week = 0; for (let i = 0; i < 7; i++) week += dayMins(daysBack(i));
+  const all = Object.values(Log.days).reduce((a, x) => a + sumMins(x), 0);
+  let streak = 0; for (let i = dayMins(todayK) > 0 ? 0 : 1; i < 4000 && dayMins(daysBack(i)) > 0; i++) streak++;
+  $('logTotals').replaceChildren(...[['Today', fmtMin(dayMins(todayK))], ['Last 7 days', fmtMin(week)], ['All time', fmtMin(all)], ['Day streak', String(streak)]]
+    .map(([l, v]) => h('div', {class:'stat'}, h('b', {}, v), h('span', {}, l))));
+
+  const keys = []; for (let i = 13; i >= 0; i--) keys.push(daysBack(i));
+  const max = Math.max(60, ...keys.map(dayMins));
+  $('logBars').replaceChildren(...keys.map(k => { const m = dayMins(k);
+    return h('div', {class:'bar' + (m ? '' : ' zero') + (k === todayK ? ' today' : ''), title:`${k}: ${fmtMin(m)}`},
+      m ? h('span', {}, (m / 60).toFixed(m >= 600 ? 0 : 1) + 'h') : null, h('i', {style:`height:${Math.max(2, Math.round(m / max * 108))}px`})); }));
+  $('logBarLabels').replaceChildren(...keys.map(k => h('small', {}, String(Number(k.slice(8))))));
+
+  const md = $('mDate'); md.max = todayK; if (!md.value) md.value = todayK;
+
+  const desc = Object.keys(Log.days).filter(k => DAYRE.test(k)).sort().reverse(), list = $('logList');
+  if (!desc.length){
+    list.replaceChildren(h('div', {class:'empty'}, 'Nothing logged yet. Finish a stint, or add time by hand, and it shows up here.'));
+    $('logMore').hidden = true; return;
+  }
+  list.replaceChildren(...desc.slice(0, logLimit).map(k => {
+    const es = Log.days[k].slice().sort((a, b) => b.ts - a.ts), d = new Date(k + 'T12:00:00');
+    const label = k === todayK ? 'Today' : k === daysBack(1) ? 'Yesterday' : d.toLocaleDateString(undefined, {weekday:'short', day:'numeric', month:'short'});
+    return h('div', {class:'day'}, h('div', {class:'day-h'}, h('span', {}, label), h('span', {}, fmtMin(sumMins(es)))),
+      ...es.map(e => {
+        const del = iconBtn(SVG.x, 'Delete entry', () => {}, false); armDelete(del, () => Log.remove(k, e.id));
+        const t = TIRE[e.tire];
+        return h('div', {class:'entry'}, t ? h('img', {src:t.img, alt:''}) : h('span', {class:'pen', 'aria-hidden':'true'}, '✎'),
+          h('div', {class:'nm'}, e.task || 'Study', h('small', {}, e.src === 'manual' ? 'Added by hand' : (e.src === 'stopwatch' ? 'Stopwatch · ' : '') + new Date(e.ts).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}))),
+          h('span', {class:'t'}, fmtMin(e.mins)), del);
+      }));
+  }));
+  $('logMore').hidden = desc.length <= logLimit;
+}
+$('logMore').addEventListener('click', () => { logLimit += 14; renderLog(); });
+$('mAdd').addEventListener('click', () => {
+  const msg = $('mMsg'), date = $('mDate').value || daysBack(0);
+  const mins = Math.round((Number($('mH').value) || 0) * 60 + (Number($('mM').value) || 0));
+  const fail = t => { msg.textContent = t; msg.classList.add('err'); };
+  if (!DAYRE.test(date) || date > daysBack(0)) return fail('Pick today or an earlier date.');
+  if (mins < 1 || mins > 24 * 60) return fail('Enter between 1 minute and 24 hours.');
+  const [y, mo, d] = date.split('-').map(Number);
+  Log.add({ts:new Date(y, mo - 1, d, 12).getTime(), day:date, mins, task:$('mTask').value.trim() || 'Study', src:'manual'});
+  $('mH').value = ''; $('mM').value = ''; $('mTask').value = '';
+  msg.classList.remove('err'); msg.textContent = `Added ${fmtMin(mins)} to ${date === daysBack(0) ? 'today' : date}.`;
+  setTimeout(() => { if (msg.textContent.startsWith('Added')) msg.textContent = ''; }, 4000);
+});
+
 /* ---------- keep the screen awake while racing ---------- */
 let wake = null;
 async function keepAwake(on){
@@ -532,7 +829,7 @@ async function keepAwake(on){
   } catch(e){}
 }
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && R && !R.paused && ['lights','stint','pit'].includes(R.phase)) keepAwake(true);
+  if (!document.hidden && ((R && !R.paused && ['lights','stint','pit'].includes(R.phase)) || SW.running)) keepAwake(true);
 });
 const buzz = p => { try { if (!S.mute && navigator.vibrate) navigator.vibrate(p); } catch(e){} };
 
@@ -542,10 +839,20 @@ const speed = () => Math.max(1, Number(window.__speed) || 1);
 let lightsTimers = [];
 
 function showView(v){
-  for (const id of ['setup', 'race', 'finish']) $('view-' + id).hidden = id !== v;
+  for (const id of ['setup', 'log', 'watch', 'race', 'finish']) $('view-' + id).hidden = id !== v;
+  $('appHeader').hidden = !(v === 'setup' || v === 'log' || v === 'watch');
+  $('tabPlan').setAttribute('aria-selected', String(v !== 'log' && v !== 'watch'));
+  $('tabWatch').setAttribute('aria-selected', String(v === 'watch'));
+  $('tabLog').setAttribute('aria-selected', String(v === 'log'));
+  if (v === 'log') renderLog();
+  if (v === 'watch'){ $('swCar').src = CARS[S.car].img; syncWatch(); paintWatch(); }
   window.scrollTo(0, 0);
   if (v !== 'race') document.title = 'Lights Out – F1 Study Timer';
 }
+$('tabPlan').addEventListener('click', () => showView('setup'));
+$('tabLog').addEventListener('click', () => showView('log'));
+$('tabWatch').addEventListener('click', () => showView('watch'));
+$('finishLogBtn').addEventListener('click', () => { R = null; showView('log'); });
 
 function startRace(){
   if (!S.tasks.length) return;
@@ -567,12 +874,12 @@ function runLights(){
 }
 function beginStint(i){
   const tire = TIRE[R.plan[i].tire];
-  R.phase = 'stint'; R.idx = i; R.paused = false;
+  R.phase = 'stint'; R.idx = i; R.paused = false; R.editing = null;
   R.durMs = tire.min * 60000 / speed(); R.endAt = Date.now() + R.durMs; R.remaining = R.durMs;
   paintStatic(); renderOrder(); saveRace();
 }
 function beginPit(){
-  R.phase = 'pit'; R.paused = false;
+  R.phase = 'pit'; R.paused = false; R.editing = null;
   R.durMs = PIT_MIN * 60000 / speed(); R.endAt = Date.now() + R.durMs; R.remaining = R.durMs;
   paintStatic(); renderOrder(); saveRace();
 }
@@ -583,8 +890,8 @@ function stintFocusMs(){           // virtual focus time actually done in the cu
 }
 function finishStint(early){
   const ms = early ? stintFocusMs() : TIRE[R.plan[R.idx].tire].min * 60000;
-  R.focusMs += ms; S.career.ms += ms; if (!early || ms > 60000) S.career.stints++;
-  R.done.push({...R.plan[R.idx], ms}); persist();
+  R.focusMs += ms; logStint(R.plan[R.idx], ms);
+  R.done.push({...R.plan[R.idx], ms});
   if (R.idx >= R.plan.length - 1) return finishRace();
   sfx.stintEnd(); beginPit();
 }
@@ -595,14 +902,16 @@ function finishRace(){
   $('fFocus').textContent = fmtMin(Math.round(R.focusMs / 60000));
   $('fStints').textContent = R.done.length;
   $('fCircuit').textContent = tr.place;
+  $('logNote').textContent = Log.mode === 'cloud' ? 'Saved to your study log in your Claude account.' : 'Saved to your study log on this device.';
   $('finishMsg').textContent = `${car.n} takes the flag at ${tr.place}. Nice work!`;
   $('doneList').replaceChildren(...R.done.map(d => h('li', {}, h('img', {src:TIRE[d.tire].img, alt:''}), d.name,
       h('span', {class:'t'}, `${TIRE[d.tire].name} · ${fmtMin(Math.round(d.ms / 60000))}`))));
-  renderCareer(); showView('finish');
+  showView('finish');
 }
 function leaveRace(){
+  if (R && R.phase === 'stint') logStint(R.plan[R.idx], stintFocusMs());   // keep the time you already studied
   lightsTimers.forEach(clearTimeout); lightsTimers = [];
-  R = null; store.del(RKEY); keepAwake(false); showView('setup'); renderCareer();
+  R = null; store.del(RKEY); keepAwake(false); showView('setup');
 }
 
 /* pause / skip */
@@ -682,15 +991,75 @@ function paintStatic(){
   $('lapInfo').replaceChildren(h('span', {}, 'Lap ', h('b', {}, `${R.idx + 1} of ${R.plan.length}`)));
   renderOrder();
 }
+function flash(msg){
+  const el = $('planMsg'); el.textContent = msg; clearTimeout(flash.t); flash.t = setTimeout(() => { el.textContent = ''; }, 4000);
+}
+function afterEdit(){ paintStatic(); saveRace(); }
+function setStintTire(i, id){
+  if (!R || R.plan[i].tire === id) return;
+  if (i === R.idx && R.phase === 'stint'){                  // changing the stint that is running
+    const nt = TIRE[id], elapsed = R.durMs - leftMs(), newDur = nt.min * 60000 / speed();
+    if (newDur <= elapsed + 60000 / speed()){ flash(`Too short: you have already focused longer than ${nt.min} min on this stint.`); return; }
+    const left = newDur - elapsed;
+    if (R.paused) R.remaining = left; else R.endAt = Date.now() + left;
+    R.durMs = newDur;
+  }
+  R.plan[i].tire = id; afterEdit();
+}
+function moveStint(i, d){
+  const j = i + d; if (!R || i <= R.idx || j <= R.idx || j >= R.plan.length) return;
+  [R.plan[i], R.plan[j]] = [R.plan[j], R.plan[i]]; afterEdit();
+}
+function removeStint(i){ if (!R || i <= R.idx) return; R.plan.splice(i, 1); R.editing = null; afterEdit(); }
+function addStint(){
+  const inp = $('raceTaskName'), name = inp.value.trim();
+  if (!R){ return; }
+  if (!name){ inp.focus(); return; }
+  if (R.plan.length >= 30){ flash('That is a long race. 30 stints is the limit.'); return; }
+  R.plan.push({name:name.slice(0, 80), tire:R.addTire || 'soft'}); inp.value = '';
+  afterEdit(); flash(`Added "${name}" to the end of the race.`);
+}
+$('raceAddBtn').addEventListener('click', addStint);
+$('raceTaskName').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); addStint(); } });
+
 function renderOrder(){
   if (!R) return;
+  R.addTire = R.addTire || 'soft';
+  const pit = R.phase === 'pit', fin = R.phase === 'finished', first = R.idx + 1, last = R.plan.length - 1;
+  let focusEl = null;
   $('orderList').replaceChildren(...R.plan.map((p, i) => {
     const t = TIRE[p.tire];
-    const st = i < R.idx || R.phase === 'finished' ? 'done' : i === R.idx ? (R.phase === 'pit' ? 'done' : 'now') : '';
-    const mark = st === 'done' ? '✓' : st === 'now' ? '▶' : String(i + 1);
-    return h('li', {class:st}, h('span', {class:'st'}, mark), h('img', {src:t.img, alt:''}),
-      h('div', {class:'nm'}, p.name, h('small', {}, `${t.name} · ${t.min} min`)));
+    const done = fin || i < R.idx || (pit && i === R.idx);
+    if (done) return h('li', {class:'done'}, h('div', {class:'orow'}, h('span', {class:'st'}, '✓'), h('img', {class:'ti', src:t.img, alt:''}),
+      h('div', {class:'nm'}, p.name, h('small', {}, `${t.name} · ${t.min} min`))));
+    const cur = i === R.idx, upcoming = i >= first;
+    let nameEl;
+    if (R.editing === i){
+      let closed = false;
+      const commit = save => { if (closed) return; closed = true; R.editing = null;
+        if (save){ const v = inp.value.trim(); if (v) p.name = v.slice(0, 80); } afterEdit(); };
+      const inp = h('input', {class:'name-edit', type:'text', value:p.name, maxlength:80, 'aria-label':'Stint name',
+        onkeydown(e){ if (e.key === 'Enter'){ e.preventDefault(); commit(true); } else if (e.key === 'Escape') commit(false); },
+        onblur(){ commit(true); }});
+      nameEl = inp; focusEl = inp;
+    } else nameEl = h('div', {class:'nm'}, p.name, h('small', {}, `${t.name} · ${t.min} min`));
+    const running = cur && R.phase === 'stint', elapsed = running ? R.durMs - leftMs() : 0;
+    return h('li', {class: cur ? 'now' : ''},
+      h('div', {class:'orow'}, h('span', {class:'st'}, cur ? '▶' : String(i + 1)), nameEl,
+        h('div', {class:'acts'},
+          iconBtn(SVG.pen, 'Rename stint', () => { R.editing = i; renderOrder(); }),
+          iconBtn(SVG.up, 'Move up', () => moveStint(i, -1), !(upcoming && i > first)),
+          iconBtn(SVG.down, 'Move down', () => moveStint(i, 1), !(upcoming && i < last)),
+          iconBtn(SVG.x, 'Remove stint', () => removeStint(i), !upcoming || (pit && i === first && last === first)))),
+      h('div', {class:'mini-picker', role:'group', 'aria-label':'Tire for ' + p.name}, TIRES.map(x => {
+        const tooShort = running && p.tire !== x.id && x.min * 60000 / speed() <= elapsed + 60000 / speed();
+        return h('button', {class:'mtb', type:'button', 'aria-pressed':p.tire === x.id, disabled:tooShort, style:`--tc:${x.color}`,
+          title:`${x.name} · ${x.min} min`, onclick(){ setStintTire(i, x.id); }}, h('img', {src:x.img, alt:''}), `${x.min}m`);
+      })));
   }));
+  $('raceAddTires').replaceChildren(...TIRES.map(x => h('button', {class:'mtb', type:'button', 'aria-pressed':R.addTire === x.id, style:`--tc:${x.color}`,
+    onclick(){ R.addTire = x.id; renderOrder(); }}, h('img', {src:x.img, alt:''}), `${x.name} ${x.min}m`)));
+  if (focusEl) setTimeout(() => { focusEl.focus(); const n = focusEl.value.length; focusEl.setSelectionRange(n, n); }, 0);
 }
 
 /* ---------- stage (canvas track + car) ---------- */
@@ -752,6 +1121,8 @@ function drawStage(progress){
 /* ---------- main loop ---------- */
 let lastSave = 0, lastTitle = '';
 function tick(){
+  if (!$('view-watch').hidden) paintWatch();
+  $('tabWatch').classList.toggle('live', SW.running);
   if (R && (R.phase === 'stint' || R.phase === 'pit')){
     const left = leftMs();
     if (!R.paused && left <= 0){
@@ -777,8 +1148,95 @@ function tick(){
 setInterval(() => { if (document.hidden && R && !R.paused && (R.phase === 'stint' || R.phase === 'pit') && leftMs() <= 0){
   if (R.phase === 'stint') finishStint(false); else { sfx.pitEnd(); beginStint(R.idx + 1); } } }, 1000);
 
+/* ---------- shortcut: jump to the "add a stint" box ---------- */
+$('hudAddBtn').addEventListener('click', () => {
+  const inp = $('raceTaskName');
+  inp.scrollIntoView({behavior:'smooth', block:'center'});
+  setTimeout(() => { try { inp.focus({preventScroll:true}); } catch(e){ inp.focus(); } }, 350);
+});
+
+/* ---------- stopwatch ---------- */
+const SWKEY = 'lightsout.sw.v1';
+const SW = Object.assign({running:false, startAt:0, acc:0, laps:[], label:''}, store.get(SWKEY) || {});
+if (!Array.isArray(SW.laps)) SW.laps = [];
+if (!(SW.acc >= 0)) SW.acc = 0;
+if (SW.running && !(SW.startAt > 0)) SW.running = false;
+const swSave = () => store.set(SWKEY, {running:SW.running, startAt:SW.startAt, acc:SW.acc, laps:SW.laps, label:SW.label});
+const swMs = () => SW.acc + (SW.running ? Math.max(0, Date.now() - SW.startAt) : 0);
+function fmtSW(ms){
+  const t = Math.floor(ms / 10), cs = t % 100, s = Math.floor(t / 100) % 60, m = Math.floor(t / 6000) % 60, hh = Math.floor(t / 360000);
+  return {main: hh ? `${hh}:${pad2(m)}:${pad2(s)}` : `${pad2(m)}:${pad2(s)}`, cs: '.' + pad2(cs)};
+}
+const fmtLapMs = ms => { const f = fmtSW(ms); return f.main + f.cs; };
+function digits(el, txt){
+  if (el._t === txt) return; el._t = txt;
+  el.replaceChildren(...[...txt].map(ch => h('span', {class: ch === ':' ? 'c' : 'd'}, ch)));
+}
+function paintWatch(){
+  const ms = swMs(), f = fmtSW(ms);
+  digits($('swClock'), f.main); $('swCs').textContent = f.cs;
+  if (SW.running && !$('view-watch').hidden) document.title = `${f.main} · Stopwatch`;
+}
+function syncWatch(){
+  const ms = swMs(), mins = Math.round(ms / 60000);
+  $('swHud').dataset.mode = SW.running ? 'stint' : 'paused';
+  $('swBadge').textContent = SW.running ? 'Running' : ms > 0 ? 'Paused' : 'Ready';
+  $('swToggle').textContent = SW.running ? 'Pause' : ms > 0 ? 'Resume' : 'Start';
+  $('swLap').disabled = !SW.running;
+  $('swReset').disabled = ms === 0 && !SW.running;
+  $('swLog').disabled = SW.running || mins < 1;
+  $('swLabel').value = SW.label || '';
+  renderLaps();
+  if (!SW.running && !$('view-watch').hidden) document.title = 'Lights Out – F1 Study Timer';
+}
+function renderLaps(){
+  const n = SW.laps.length, times = SW.laps.map((t, i) => t - (i ? SW.laps[i - 1] : 0));
+  const best = n >= 2 ? times.indexOf(Math.min(...times)) : -1;
+  $('swNoLaps').hidden = n > 0;
+  $('swLaps').replaceChildren(...times.map((t, i) => h('li', {class: i === best ? 'fast' : ''},
+    h('span', {class:'ln'}, 'Lap ' + (i + 1)),
+    h('span', {class:'lt'}, fmtLapMs(t), i === best ? h('span', {class:'tag'}, 'Fastest') : null),
+    h('span', {class:'tot'}, fmtLapMs(SW.laps[i])))).reverse());
+}
+function swToggle(){
+  if (SW.running){ SW.acc += Date.now() - SW.startAt; SW.running = false; }
+  else { SW.startAt = Date.now(); SW.running = true; }
+  swSave(); syncWatch(); paintWatch();
+  keepAwake(SW.running || !!(R && !R.paused && ['lights','stint','pit'].includes(R.phase)));
+}
+function swLap(){
+  if (!SW.running || SW.laps.length >= 200) return;
+  SW.laps.push(swMs()); swSave(); renderLaps();
+}
+function swClear(){
+  SW.running = false; SW.startAt = 0; SW.acc = 0; SW.laps = []; swSave(); syncWatch(); paintWatch();
+}
+$('swToggle').addEventListener('click', swToggle);
+$('swLap').addEventListener('click', swLap);
+$('swReset').addEventListener('click', e => {
+  const b = e.currentTarget;
+  if (swMs() === 0){ swClear(); return; }
+  if (b.dataset.armed){ delete b.dataset.armed; clearTimeout(b._t); b.textContent = 'Reset'; swClear(); }
+  else { b.dataset.armed = '1'; b.textContent = 'Sure? Tap again'; b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = 'Reset'; }, 3000); }
+});
+$('swLabel').addEventListener('input', e => { SW.label = e.target.value.slice(0, 80); swSave(); });
+function swFlash(msg){ const el = $('swMsg'); el.textContent = msg; clearTimeout(swFlash.t); swFlash.t = setTimeout(() => { el.textContent = ''; }, 5000); }
+function swLog(){
+  const mins = Math.round(swMs() / 60000);
+  if (SW.running || mins < 1) return;
+  Log.add({task: (SW.label || '').trim() || 'Stopwatch session', mins, src:'stopwatch'});
+  SW.label = ''; swClear(); swFlash(`Added ${fmtMin(mins)} to your study log.`);
+}
+$('swLog').addEventListener('click', swLog);
+$('swLabel').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); swLog(); } });
+document.addEventListener('keydown', e => {
+  if ($('view-watch').hidden || /^(INPUT|BUTTON|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  if (e.code === 'Space'){ e.preventDefault(); swToggle(); }
+  else if (e.key === 'l' || e.key === 'L') swLap();
+});
+
 /* ---------- init ---------- */
-renderTirePicker(); renderPlan(); renderGarage(); renderCareer(); renderMute();
+renderTirePicker(); renderPlan(); renderGarage(); renderMute(); renderLog(); initCloud(); syncWatch();
 restoreRace();
 requestAnimationFrame(tick);
 
